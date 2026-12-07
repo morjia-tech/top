@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-palette="moon" data-colors="hidden">
+<html lang="ja" data-palette="moon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -14,32 +14,49 @@
     }
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!['welcome','works','gallery','about','links','contact'].includes(location.hash.slice(1))){
       document.documentElement.dataset.entering='true';
-      window.MORJIA_ENTRY_TIMER=setTimeout(()=>{delete document.documentElement.dataset.entering;document.querySelector('#space')?.removeAttribute('inert');},5000);
     }
+    // 旅の扉が表示していた公開ロゴと位置だけを、一度だけ受け取る。認証情報は含まない。
+    try{
+      const key='morjia.portal-arrival.v1',arrival=JSON.parse(sessionStorage.getItem(key)||'null');sessionStorage.removeItem(key);
+      const finite=value=>Number.isFinite(value)&&Math.abs(value)<20000;
+      if(document.documentElement.dataset.entering&&arrival?.version===1&&Date.now()-arrival.time>=0&&Date.now()-arrival.time<45000
+        &&arrival.destination===location.origin+location.pathname&&typeof arrival.logo==='string'&&arrival.logo.length<250000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(arrival.logo)
+        &&['left','top','width','height'].every(key=>finite(arrival.rect?.[key]))&&arrival.rect.width>0&&arrival.rect.height>0
+        &&finite(arrival.viewport?.width)&&finite(arrival.viewport?.height)&&arrival.viewport.width>0&&arrival.viewport.height>0){
+        window.MORJIA_PORTAL_ARRIVAL=arrival;document.documentElement.dataset.arrival='portal';
+      }
+    }catch{}
+    if(document.documentElement.dataset.entering)window.MORJIA_ENTRY_TIMER=setTimeout(()=>{
+      delete document.documentElement.dataset.entering;delete document.documentElement.dataset.arrival;delete document.documentElement.dataset.logoLanded;
+      document.querySelector('#arrival-bridge')?.remove();document.querySelector('#space')?.removeAttribute('inert');
+    },5000);
   </script>
+  <style>
+    html[data-arrival=portal],html[data-arrival=portal] body{background:#000}
+    #arrival-bridge{position:fixed;inset:0;z-index:1000;background:#000;pointer-events:none}
+    #arrival-bridge[hidden],#arrival-bridge img[hidden]{display:none}
+    #arrival-bridge img{position:absolute;display:block;max-width:none;transform-origin:0 0}
+  </style>
   <title>MORJIA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="space.css?v=moon-20261207">
   <link rel="stylesheet" href="space-palettes.css?v=moon-20261207">
-  <link rel="stylesheet" href="space-refine.css?v=moon-20261207">
-  <script defer src="site-data.js?v=top-20260920"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=play-password-toggle-1"></script><script defer src="cloud.js?v=no-analytics-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=moon-20261207"></script>
+  <link rel="stylesheet" href="space-refine.css?v=logo-flow-20261207">
+  <script defer src="site-data.js?v=top-20260920"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=play-password-toggle-1"></script><script defer src="cloud.js?v=no-analytics-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=logo-flow-20261207"></script>
 </head>
 <body>
+  <div id="arrival-bridge" aria-hidden="true" hidden><img alt=""></div>
+  <script>
+    if(window.MORJIA_PORTAL_ARRIVAL){
+      const arrival=window.MORJIA_PORTAL_ARRIVAL,bridge=document.querySelector('#arrival-bridge'),mark=bridge.querySelector('img');
+      const sx=innerWidth/arrival.viewport.width,sy=innerHeight/arrival.viewport.height;
+      mark.src=arrival.logo;Object.assign(mark.style,{left:arrival.rect.left*sx+'px',top:arrival.rect.top*sy+'px',width:arrival.rect.width*sx+'px',height:arrival.rect.height*sy+'px'});bridge.hidden=false;
+    }
+  </script>
   <main class="space" id="space">
     <h1 class="sr-only">MORJIA</h1>
-    <div class="space-top"><span>DESIGN STUDY</span><span>MORJIA</span></div>
-    <div class="palette-picker" role="group" aria-label="配色を選ぶ">
-      <span id="palette-name" class="palette-name" role="status">月夜</span>
-      <div class="palette-swatches">
-        <button type="button" class="palette-choice" data-color="ivory" aria-label="アイボリー" aria-pressed="false" title="アイボリー"><span aria-hidden="true"></span></button>
-        <button type="button" class="palette-choice" data-color="moon" aria-label="月夜" aria-pressed="true" title="月夜"><span aria-hidden="true"></span></button>
-        <button type="button" class="palette-choice" data-color="sage" aria-label="セージ" aria-pressed="false" title="セージ"><span aria-hidden="true"></span></button>
-        <button type="button" class="palette-choice" data-color="rose" aria-label="ローズ" aria-pressed="false" title="ローズ"><span aria-hidden="true"></span></button>
-        <button type="button" class="palette-choice" data-color="lilac" aria-label="すみれ" aria-pressed="false" title="すみれ"><span aria-hidden="true"></span></button>
-      </div>
-    </div>
     <div class="light-pool" aria-hidden="true"></div>
     <div class="far-stars" id="far-stars" aria-hidden="true"></div>
     <div class="dust" id="dust" aria-hidden="true"></div>
@@ -57,7 +74,7 @@
         <a href="#contact" class="floating-menu menu-contact" data-page="contact" aria-haspopup="dialog"><span class="menu-reveal"><span class="menu-drift"><span class="menu-spark" aria-hidden="true"></span><span class="menu-title">CONTACT</span></span></span></a>
       </nav>
     </div>
-    <footer class="space-bottom"><a href="?palette=moon&amp;colors=1" id="color-preview-link">配色を比べる</a><span id="space-footer">MORJIA</span><button type="button" id="motion-toggle" aria-pressed="false">動きを止める</button></footer>
+    <footer class="space-bottom"><span id="space-footer">MORJIA</span></footer>
   </main>
   <dialog id="space-panel" aria-labelledby="panel-title">
     <header class="panel-header"><div><span class="panel-kicker">MORJIA</span><h2 id="panel-title">WORKS</h2></div><button type="button" class="panel-x" id="panel-x" aria-label="空間に戻る">×</button></header>

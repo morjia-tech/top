@@ -1,15 +1,18 @@
 /* 月夜の仕上げ。空間の配置は共通のまま、光・文字・操作感を整える。 */
-.space-top,.palette-picker{display:none}
-html[data-colors=show] .space-top{display:flex}
-html[data-colors=show] .palette-picker{display:flex}
+.space-bottom{grid-template-columns:1fr}
 .menu-title{font-family:"Avenir Next","Segoe UI",sans-serif;font-size:20px;font-weight:400;letter-spacing:.24em}
 .logo-reveal,.menu-reveal{display:block}
 .orbit-stage{z-index:2;transition:opacity .4s}
 .space.is-panel-open .orbit-stage{opacity:.4}
 .arrival-shade{position:absolute;inset:0;z-index:1;background:#050b16;opacity:0;pointer-events:none}
 html[data-entering] .arrival-shade{opacity:1}
-html[data-entering] .logo-reveal,html[data-entering] .menu-reveal,html[data-entering] .space-bottom,html[data-entering] .space-top,html[data-entering] .palette-picker{opacity:0}
+html[data-entering] .logo-reveal,html[data-entering] .menu-reveal,html[data-entering] .space-bottom{opacity:0}
 html[data-entering] .logo-drift,html[data-entering] .menu-drift{animation-play-state:paused}
+html[data-entering][data-arrival=portal] .arrival-shade{background:#000}
+html[data-entering][data-arrival=portal] .logo-reveal{opacity:1}
+html[data-entering][data-arrival=portal] #space-logo,html[data-entering][data-arrival=portal] #logo-tagline{opacity:0}
+html[data-entering][data-logo-landed] #space-logo{opacity:1}
+html[data-entering][data-logo-landed] .logo-drift{animation-play-state:running}
 .menu-drift{transition:color .24s;isolation:isolate}
 .menu-drift::before{content:'';position:absolute;inset:-12px -25px;background:radial-gradient(ellipse,#f7dfac0b,transparent 70%);opacity:0;transition:opacity .35s;pointer-events:none;z-index:-1}
 .menu-spark{transition:filter .3s,background-color .3s,opacity .3s,scale .3s}
@@ -18,6 +21,7 @@ html[data-entering] .logo-drift,html[data-entering] .menu-drift{animation-play-s
 .floating-menu:hover .menu-title::after,.floating-menu:focus-visible .menu-title::after{width:78%}
 .floating-menu:active .menu-drift{scale:.97}
 .logo-drift{animation-duration:12s}
+@keyframes logo-float{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(0,-10px) rotate(.4deg)}}
 .logo-home::before{content:'';position:absolute;inset:-30% -38%;border-radius:50%;background:radial-gradient(ellipse,#f0d99708,transparent 65%);pointer-events:none;opacity:.8}
 .space.is-panel-open .logo-drift,.space.is-panel-open .menu-drift,.space.is-panel-open .dust i,.space.is-panel-open .far-stars i,.is-paused .far-stars i{animation-play-state:paused}
 .far-stars{position:absolute;inset:0;pointer-events:none;display:none}

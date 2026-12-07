@@ -8,17 +8,32 @@
   let active='',opener=null,workPage=0,workFilter='',artPage=0,artGroup='オリキャラ',selectedArt=null,artOpener='',linkPage=0,closeToken=0,closing=false,panelAnimation=null;
   let entryAnimations=[],memberEntries=[];
   function finishEntrance(){
-    delete document.documentElement.dataset.entering;root.inert=false;clearTimeout(window.MORJIA_ENTRY_TIMER);
+    delete document.documentElement.dataset.entering;delete document.documentElement.dataset.arrival;delete document.documentElement.dataset.logoLanded;
+    document.querySelector('#arrival-bridge')?.remove();root.inert=false;clearTimeout(window.MORJIA_ENTRY_TIMER);
     entryAnimations.forEach(a=>a.cancel());entryAnimations=[];
   }
   async function enterSpace(){
     if(!document.documentElement.dataset.entering)return;
     if(motion.matches){finishEntrance();return;}
-    const reveal=(node,frames,delay,duration)=>{const a=node.animate(frames,{delay,duration,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});entryAnimations.push(a);};
-    reveal(document.querySelector('.arrival-shade'),[{opacity:1},{opacity:0}],320,1500);
-    reveal(document.querySelector('.logo-reveal'),[{opacity:0,transform:'translateY(8px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)'}],80,1000);
-    document.querySelectorAll('.menu-reveal').forEach((node,i)=>reveal(node,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],1000+i*140,800));
-    for(const selector of ['.space-bottom','.space-top','.palette-picker'])reveal(document.querySelector(selector),[{opacity:0},{opacity:1}],1900,600);
+    const reveal=(node,frames,delay,duration)=>{if(!node)return;const a=node.animate(frames,{delay,duration,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});entryAnimations.push(a);return a;};
+    const bridge=document.querySelector('#arrival-bridge'),mark=bridge?.querySelector('img'),fromPortal=document.documentElement.dataset.arrival==='portal'&&mark?.complete&&mark.naturalWidth>0;
+    if(fromPortal){
+      const from=mark.getBoundingClientRect(),to=document.querySelector('#space-logo').getBoundingClientRect();
+      reveal(bridge,[{backgroundColor:'#000'},{backgroundColor:'rgba(0,0,0,0)'}],100,700);
+      reveal(document.querySelector('.arrival-shade'),[{opacity:1},{opacity:0}],0,900);
+      const moving=reveal(mark,[{transform:'translate(0,0) scale(1,1)'},{transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`}],120,1000);
+      moving.finished.then(()=>{
+        if(!document.documentElement.dataset.entering)return;
+        document.documentElement.dataset.logoLanded='true';mark.hidden=true;
+      },()=>{});
+      reveal(document.querySelector('#logo-tagline'),[{opacity:0},{opacity:1}],900,600);
+    }else{
+      bridge?.remove();delete document.documentElement.dataset.arrival;
+      reveal(document.querySelector('.arrival-shade'),[{opacity:1},{opacity:0}],320,1500);
+      reveal(document.querySelector('.logo-reveal'),[{opacity:0,transform:'translateY(8px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)'}],80,1000);
+    }
+    document.querySelectorAll('.menu-reveal').forEach((node,i)=>reveal(node,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],(fromPortal?700:1000)+i*140,fromPortal?650:800));
+    reveal(document.querySelector('.space-bottom'),[{opacity:0},{opacity:1}],fromPortal?1400:1900,fromPortal?450:600);
     await Promise.allSettled(entryAnimations.map(a=>a.finished));finishEntrance();
   }
   if(document.documentElement.dataset.entering)root.inert=true;
@@ -153,7 +168,6 @@
   document.querySelector('#panel-x').addEventListener('click',()=>closePanel());document.querySelector('#panel-close').addEventListener('click',()=>closePanel());
   dialog.addEventListener('cancel',event=>{event.preventDefault();if(selectedArt)galleryBack();else closePanel();});
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closePanel();});
-  document.querySelector('#motion-toggle').addEventListener('click',event=>{const paused=root.classList.toggle('is-paused');event.currentTarget.setAttribute('aria-pressed',String(paused));event.currentTarget.textContent=paused?'動きをつける':'動きを止める';});
   const logo=document.querySelector('#space-logo'),source=new Image();
   let resolveLogo;const logoReady=new Promise(resolve=>{resolveLogo=resolve;});
   function paintLogo(){
@@ -162,16 +176,10 @@
     logo.getContext('2d').putImageData(pixels,0,0);
   }
   function applyPalette(value,updateUrl=false){
-    palette=palettes[value]?value:'moon';document.documentElement.dataset.palette=palette;document.querySelector('#palette-name').textContent=palettes[palette].name;
-    document.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===palette)));
+    palette=palettes[value]?value:'moon';document.documentElement.dataset.palette=palette;
     document.querySelector('meta[name="theme-color"]').content=palettes[palette].background;paintLogo();
     if(updateUrl){const address=new URL(location.href);address.searchParams.set('palette',palette);history.replaceState(null,'',address);}
-    const address=new URL(location.href),show=address.searchParams.get('colors')==='1',preview=document.querySelector('#color-preview-link');
-    document.documentElement.dataset.colors=show?'show':'hidden';
-    if(show)address.searchParams.delete('colors');else address.searchParams.set('colors','1');
-    address.searchParams.set('palette',palette);preview.href=address.href;preview.textContent=show?'空間に戻る':'配色を比べる';
   }
-  document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>applyPalette(b.dataset.color,true)));
   source.onload=()=>{
     const c=logo.getContext('2d');c.drawImage(source,Math.round(source.width*.38),0,Math.round(source.width*.23),source.height,0,0,logo.width,logo.height);
     const pixels=c.getImageData(0,0,logo.width,logo.height),p=pixels.data;
