@@ -15,27 +15,19 @@
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!['welcome','works','gallery','about','links','contact'].includes(location.hash.slice(1))){
       document.documentElement.dataset.entering='true';
     }
-    // 旅の扉が表示していた公開ロゴと位置だけを、一度だけ受け取る。認証情報は含まない。
-    try{
-      const key='morjia.portal-arrival.v1',arrival=JSON.parse(sessionStorage.getItem(key)||'null');sessionStorage.removeItem(key);
-      const finite=value=>Number.isFinite(value)&&Math.abs(value)<20000;
-      if(document.documentElement.dataset.entering&&arrival?.version===1&&Date.now()-arrival.time>=0&&Date.now()-arrival.time<45000
-        &&arrival.destination===location.origin+location.pathname&&typeof arrival.logo==='string'&&arrival.logo.length<250000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(arrival.logo)
-        &&['left','top','width','height'].every(key=>finite(arrival.rect?.[key]))&&arrival.rect.width>0&&arrival.rect.height>0
-        &&finite(arrival.viewport?.width)&&finite(arrival.viewport?.height)&&arrival.viewport.width>0&&arrival.viewport.height>0){
-        window.MORJIA_PORTAL_ARRIVAL=arrival;document.documentElement.dataset.arrival='portal';
-      }
-    }catch{}
+    // ロゴの登場はこのサイトで完結する。以前の受け渡し情報は使わない。
+    try{sessionStorage.removeItem('morjia.portal-arrival.v1');}catch{}
     if(document.documentElement.dataset.entering)window.MORJIA_ENTRY_TIMER=setTimeout(()=>{
-      delete document.documentElement.dataset.entering;delete document.documentElement.dataset.arrival;delete document.documentElement.dataset.logoLanded;
+      delete document.documentElement.dataset.entering;delete document.documentElement.dataset.logoLanded;
       document.querySelector('#arrival-bridge')?.remove();document.querySelector('#space')?.removeAttribute('inert');
     },5000);
   </script>
   <style>
-    html[data-arrival=portal],html[data-arrival=portal] body{background:#000}
+    html[data-entering],html[data-entering] body{background:#000}
     #arrival-bridge{position:fixed;inset:0;z-index:1000;background:#000;pointer-events:none}
-    #arrival-bridge[hidden],#arrival-bridge img[hidden]{display:none}
-    #arrival-bridge img{position:absolute;display:block;max-width:none;transform-origin:0 0}
+    #arrival-bridge[hidden],#arrival-mark[hidden],#arrival-bridge img[hidden]{display:none}
+    #arrival-mark{position:absolute;display:block;transform-origin:0 0}
+    #arrival-bridge img{display:block;width:100%;height:100%;max-width:none;transform-origin:center}
   </style>
   <title>MORJIA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,17 +35,13 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="space.css?v=moon-20261207">
   <link rel="stylesheet" href="space-palettes.css?v=moon-20261207">
-  <link rel="stylesheet" href="space-refine.css?v=logo-flow-20261207">
-  <script defer src="site-data.js?v=top-20260920"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=play-password-toggle-1"></script><script defer src="cloud.js?v=no-analytics-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=logo-flow-20261207"></script>
+  <link rel="stylesheet" href="space-refine.css?v=site-logo-20261207">
+  <script defer src="site-data.js?v=top-20260920"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=play-password-toggle-1"></script><script defer src="cloud.js?v=no-analytics-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=site-logo-20261207"></script>
 </head>
 <body>
-  <div id="arrival-bridge" aria-hidden="true" hidden><img alt=""></div>
+  <div id="arrival-bridge" aria-hidden="true" hidden><span id="arrival-mark"><img alt="" hidden></span></div>
   <script>
-    if(window.MORJIA_PORTAL_ARRIVAL){
-      const arrival=window.MORJIA_PORTAL_ARRIVAL,bridge=document.querySelector('#arrival-bridge'),mark=bridge.querySelector('img');
-      const sx=innerWidth/arrival.viewport.width,sy=innerHeight/arrival.viewport.height;
-      mark.src=arrival.logo;Object.assign(mark.style,{left:arrival.rect.left*sx+'px',top:arrival.rect.top*sy+'px',width:arrival.rect.width*sx+'px',height:arrival.rect.height*sy+'px'});bridge.hidden=false;
-    }
+    if(document.documentElement.dataset.entering)document.querySelector('#arrival-bridge').hidden=false;
   </script>
   <main class="space" id="space">
     <h1 class="sr-only">MORJIA</h1>

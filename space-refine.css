@@ -8,9 +8,9 @@
 html[data-entering] .arrival-shade{opacity:1}
 html[data-entering] .logo-reveal,html[data-entering] .menu-reveal,html[data-entering] .space-bottom{opacity:0}
 html[data-entering] .logo-drift,html[data-entering] .menu-drift{animation-play-state:paused}
-html[data-entering][data-arrival=portal] .arrival-shade{background:#000}
-html[data-entering][data-arrival=portal] .logo-reveal{opacity:1}
-html[data-entering][data-arrival=portal] #space-logo,html[data-entering][data-arrival=portal] #logo-tagline{opacity:0}
+html[data-entering] .arrival-shade{background:#000}
+html[data-entering] .logo-reveal{opacity:1}
+html[data-entering] #space-logo,html[data-entering] #logo-tagline{opacity:0}
 html[data-entering][data-logo-landed] #space-logo{opacity:1}
 html[data-entering][data-logo-landed] .logo-drift{animation-play-state:running}
 .menu-drift{transition:color .24s;isolation:isolate}

@@ -8,7 +8,7 @@
   let active='',opener=null,workPage=0,workFilter='',artPage=0,artGroup='オリキャラ',selectedArt=null,artOpener='',linkPage=0,closeToken=0,closing=false,panelAnimation=null;
   let entryAnimations=[],memberEntries=[];
   function finishEntrance(){
-    delete document.documentElement.dataset.entering;delete document.documentElement.dataset.arrival;delete document.documentElement.dataset.logoLanded;
+    delete document.documentElement.dataset.entering;delete document.documentElement.dataset.logoLanded;
     document.querySelector('#arrival-bridge')?.remove();root.inert=false;clearTimeout(window.MORJIA_ENTRY_TIMER);
     entryAnimations.forEach(a=>a.cancel());entryAnimations=[];
   }
@@ -16,24 +16,32 @@
     if(!document.documentElement.dataset.entering)return;
     if(motion.matches){finishEntrance();return;}
     const reveal=(node,frames,delay,duration)=>{if(!node)return;const a=node.animate(frames,{delay,duration,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});entryAnimations.push(a);return a;};
-    const bridge=document.querySelector('#arrival-bridge'),mark=bridge?.querySelector('img'),fromPortal=document.documentElement.dataset.arrival==='portal'&&mark?.complete&&mark.naturalWidth>0;
-    if(fromPortal){
-      const from=mark.getBoundingClientRect(),to=document.querySelector('#space-logo').getBoundingClientRect();
-      reveal(bridge,[{backgroundColor:'#000'},{backgroundColor:'rgba(0,0,0,0)'}],100,700);
-      reveal(document.querySelector('.arrival-shade'),[{opacity:1},{opacity:0}],0,900);
-      const moving=reveal(mark,[{transform:'translate(0,0) scale(1,1)'},{transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`}],120,1000);
+    const bridge=document.querySelector('#arrival-bridge'),holder=document.querySelector('#arrival-mark'),mark=bridge?.querySelector('img'),logo=document.querySelector('#space-logo');
+    const pop=!!(mark&&holder&&logo.dataset.ready==='true');
+    if(pop){
+      // 自分のロゴから登場用の絵を作り、ポン → 同じ絵を中央へ → 浮遊へつなぐ。
+      const width=Math.min(innerWidth*.58,Math.max(160,Math.min(innerWidth*.28,260))),height=width*logo.height/logo.width;
+      Object.assign(holder.style,{left:(innerWidth-width)/2+'px',top:(innerHeight-height)/2+'px',width:width+'px',height:height+'px'});
+      mark.src=logo.toDataURL('image/png');await mark.decode().catch(()=>{});
+      if(!document.documentElement.dataset.entering||motion.matches){finishEntrance();return;}
+      mark.hidden=false;
+      const from=holder.getBoundingClientRect(),to=logo.getBoundingClientRect();
+      reveal(mark,[{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1.06)',offset:.7},{opacity:1,transform:'scale(1)'}],120,240);
+      reveal(bridge,[{backgroundColor:'#000'},{backgroundColor:'rgba(0,0,0,0)'}],900,900);
+      reveal(document.querySelector('.arrival-shade'),[{opacity:1},{opacity:0}],900,900);
+      const moving=reveal(holder,[{transform:'translate(0,0) scale(1,1)'},{transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`}],900,1000);
       moving.finished.then(()=>{
         if(!document.documentElement.dataset.entering)return;
-        document.documentElement.dataset.logoLanded='true';mark.hidden=true;
+        document.documentElement.dataset.logoLanded='true';holder.hidden=true;
       },()=>{});
-      reveal(document.querySelector('#logo-tagline'),[{opacity:0},{opacity:1}],900,600);
+      reveal(document.querySelector('#logo-tagline'),[{opacity:0},{opacity:1}],1700,600);
     }else{
-      bridge?.remove();delete document.documentElement.dataset.arrival;
+      bridge?.remove();document.documentElement.dataset.logoLanded='true';
       reveal(document.querySelector('.arrival-shade'),[{opacity:1},{opacity:0}],320,1500);
       reveal(document.querySelector('.logo-reveal'),[{opacity:0,transform:'translateY(8px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)'}],80,1000);
     }
-    document.querySelectorAll('.menu-reveal').forEach((node,i)=>reveal(node,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],(fromPortal?700:1000)+i*140,fromPortal?650:800));
-    reveal(document.querySelector('.space-bottom'),[{opacity:0},{opacity:1}],fromPortal?1400:1900,fromPortal?450:600);
+    document.querySelectorAll('.menu-reveal').forEach((node,i)=>reveal(node,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],(pop?1500:1000)+i*140,pop?650:800));
+    reveal(document.querySelector('.space-bottom'),[{opacity:0},{opacity:1}],pop?2200:1900,pop?450:600);
     await Promise.allSettled(entryAnimations.map(a=>a.finished));finishEntrance();
   }
   if(document.documentElement.dataset.entering)root.inert=true;
