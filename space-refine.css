@@ -10,7 +10,7 @@ html[data-entering] .logo-reveal,html[data-entering] .menu-reveal,html[data-ente
 html[data-entering] .logo-drift,html[data-entering] .menu-drift{animation-play-state:paused}
 html[data-entering] .arrival-shade{background:#000}
 html[data-entering] .logo-reveal{opacity:1}
-html[data-entering] #space-logo,html[data-entering] #logo-tagline{opacity:0}
+html[data-entering] #space-logo{opacity:0}
 html[data-entering][data-logo-landed] #space-logo{opacity:1}
 html[data-entering][data-logo-landed] .logo-drift{animation-play-state:running}
 .menu-drift{transition:color .24s;isolation:isolate}

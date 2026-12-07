@@ -34,7 +34,6 @@
         if(!document.documentElement.dataset.entering)return;
         document.documentElement.dataset.logoLanded='true';holder.hidden=true;
       },()=>{});
-      reveal(document.querySelector('#logo-tagline'),[{opacity:0},{opacity:1}],1700,600);
     }else{
       bridge?.remove();document.documentElement.dataset.logoLanded='true';
       reveal(document.querySelector('.arrival-shade'),[{opacity:1},{opacity:0}],320,1500);
@@ -199,7 +198,7 @@
   const stars=[[6,11],[14,57],[21,8],[32,32],[42,7],[54,12],[76,8],[92,11],[97,29],[81,43],[91,70],[78,91],[63,83],[53,73],[38,92],[23,73],[9,92],[4,34],[36,53],[67,48],[58,6],[96,87],[31,16],[73,63]];
   stars.forEach(([x,y],i)=>{const n=el('i');n.style.left=x+'%';n.style.top=y+'%';n.style.setProperty('--star-time',(17+i%10)+'s');n.style.setProperty('--star-delay',(-i*2.3)+'s');document.querySelector('#far-stars').append(n);});
   function updateBrand(){
-    document.querySelector('#logo-tagline').textContent=data().home.tagline||'';document.querySelector('#space-footer').textContent=data().site.footer;
+    document.querySelector('#space-footer').textContent=data().site.footer;
     document.querySelector('h1').textContent=data().site.name;logo.setAttribute('aria-label',data().site.name);document.title=data().site.name;
     document.querySelector('meta[name="description"]').content=data().site.description||'';
     document.querySelectorAll('[data-page]').forEach(a=>{const label=a.querySelector('.menu-title');if(label)label.textContent=data().navigation[a.dataset.page];});if(active)renderContent();
