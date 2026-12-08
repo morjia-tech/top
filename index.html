@@ -36,7 +36,8 @@
   <link rel="stylesheet" href="space.css?v=moon-20261207">
   <link rel="stylesheet" href="space-palettes.css?v=moon-20261207">
   <link rel="stylesheet" href="space-refine.css?v=logo-only-20261207">
-  <script defer src="site-data.js?v=top-20260920"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=play-password-toggle-1"></script><script defer src="cloud.js?v=no-analytics-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=logo-only-20261207"></script>
+  <link rel="stylesheet" href="planetarium.css?v=20261208-1">
+  <script defer src="site-data.js?v=top-20260920"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=play-password-toggle-1"></script><script defer src="cloud.js?v=no-analytics-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=planetarium-20261208-1"></script><script defer src="planetarium.js?v=20261208-1"></script>
 </head>
 <body>
   <div id="arrival-bridge" aria-hidden="true" hidden><span id="arrival-mark"><img alt="" hidden></span></div>
@@ -45,12 +46,9 @@
   </script>
   <main class="space" id="space">
     <h1 class="sr-only">MORJIA</h1>
-    <div class="light-pool" aria-hidden="true"></div>
-    <div class="far-stars" id="far-stars" aria-hidden="true"></div>
-    <div class="dust" id="dust" aria-hidden="true"></div>
+    <canvas id="planetarium-sky" aria-hidden="true"></canvas>
     <div class="arrival-shade" aria-hidden="true"></div>
     <div class="orbit-stage">
-      <div class="faint-orbit" aria-hidden="true"></div>
       <a href="#welcome" class="logo-home" id="logo-home" aria-label="HOME・サイトの紹介" aria-haspopup="dialog">
         <span class="logo-reveal"><span class="logo-drift"><canvas id="space-logo" width="588" height="510" role="img" aria-label="MORJIA モルジア"></canvas></span></span>
       </a>

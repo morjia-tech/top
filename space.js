@@ -132,15 +132,11 @@
   }
   function setExpanded(){document.querySelectorAll('.floating-menu,.logo-home').forEach(a=>{a.setAttribute('aria-expanded',String(a.hash==='#'+active));a.setAttribute('aria-controls','space-panel');});}
   function cancelPanelMotion(){
-    const style=getComputedStyle(dialog),frame={opacity:style.opacity,transform:style.transform};
+    const style=getComputedStyle(dialog),frame={opacity:style.opacity,transform:style.transform,filter:style.filter};
     panelAnimation?.cancel();panelAnimation=null;return frame;
   }
   function panelOrigin(){
-    const from=opener?.getBoundingClientRect(),to=dialog.getBoundingClientRect();
-    if(!from||!from.width||!from.height)return {opacity:0,transform:'scale(.94)'};
-    const dx=from.x+from.width/2-to.x-to.width/2,dy=from.y+from.height/2-to.y-to.height/2;
-    const scale=Math.max(.08,Math.min(.24,from.width/to.width,from.height/to.height));
-    return {opacity:0,transform:`translate(${dx}px,${dy}px) scale(${scale})`};
+    return {opacity:0,transform:'translateY(20px) scale(.965)',filter:'blur(5px)'};
   }
   function animatePanel(frames,duration){
     const animation=dialog.animate(frames,{duration,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});panelAnimation=animation;
@@ -148,20 +144,20 @@
   }
   function openPanel(page){
     finishEntrance();const interrupted=dialog.open&&closing,prior=cancelPanelMotion();
-    closeToken++;closing=false;active=page;selectedArt=null;
+    closeToken++;closing=false;dialog.classList.remove('is-closing');active=page;selectedArt=null;
     opener=page==='welcome'?document.querySelector('#logo-home'):document.querySelector(`.floating-menu[data-page="${page}"]`);
     renderContent();setExpanded();
     if(!dialog.open){
       root.classList.add('is-panel-open');dialog.showModal();
-      if(!motion.matches)animatePanel([panelOrigin(),{opacity:1,transform:'translate(0,0) scale(1)'}],560);
+      if(!motion.matches)animatePanel([panelOrigin(),{opacity:1,transform:'translate(0,0) scale(1)',filter:'blur(0)'}],560);
       document.querySelector('#panel-x').focus({preventScroll:true});
-    }else if(interrupted&&!motion.matches)animatePanel([prior,{opacity:1,transform:'translate(0,0) scale(1)'}],240);
+    }else if(interrupted&&!motion.matches)animatePanel([prior,{opacity:1,transform:'translate(0,0) scale(1)',filter:'blur(0)'}],240);
   }
   async function closePanel(updateHash=true){
     if(!dialog.open||closing)return;closing=true;const token=++closeToken;
-    const prior=cancelPanelMotion();
-    if(!motion.matches)await animatePanel([prior,panelOrigin()],380).finished.catch(()=>{});
-    if(token!==closeToken)return;dialog.close();root.classList.remove('is-panel-open');closing=false;active='';selectedArt=null;setExpanded();
+    const prior=cancelPanelMotion();dialog.classList.add('is-closing');
+    if(!motion.matches)await animatePanel([prior,{opacity:0,transform:'translateY(9px) scale(.98)',filter:'blur(2px)'}],240).finished.catch(()=>{});
+    if(token!==closeToken)return;dialog.close();dialog.classList.remove('is-closing');root.classList.remove('is-panel-open');closing=false;active='';selectedArt=null;setExpanded();
     if(updateHash){const address=new URL(location.href);address.hash='home';history.replaceState(null,'',address);}
     opener?.focus({preventScroll:true});
   }
@@ -193,10 +189,6 @@
     for(let i=0;i<p.length;i+=4){const ink=Math.max(0,Math.min(1,(170-p[i]*.2126-p[i+1]*.7152-p[i+2]*.0722)/90));p[i+3]*=ink;}
     logoBase=pixels;paintLogo();logo.dataset.ready='true';resolveLogo();
   };source.onerror=()=>resolveLogo();source.src='assets/morjia_banner_transparent.png';
-  const specks=[[11,17],[17,35],[8,72],[23,85],[39,13],[49,22],[65,9],[86,18],[92,39],[88,79],[71,88],[57,94],[32,69],[72,71],[5,45],[95,61],[43,86],[61,34]];
-  specks.forEach(([x,y],i)=>{const n=el('i');n.style.left=x+'%';n.style.top=y+'%';n.style.setProperty('--glint-time',(10+i%7)+'s');n.style.setProperty('--glint-delay',(-i*1.7)+'s');document.querySelector('#dust').append(n);});
-  const stars=[[6,11],[14,57],[21,8],[32,32],[42,7],[54,12],[76,8],[92,11],[97,29],[81,43],[91,70],[78,91],[63,83],[53,73],[38,92],[23,73],[9,92],[4,34],[36,53],[67,48],[58,6],[96,87],[31,16],[73,63]];
-  stars.forEach(([x,y],i)=>{const n=el('i');n.style.left=x+'%';n.style.top=y+'%';n.style.setProperty('--star-time',(17+i%10)+'s');n.style.setProperty('--star-delay',(-i*2.3)+'s');document.querySelector('#far-stars').append(n);});
   function updateBrand(){
     document.querySelector('#space-footer').textContent=data().site.footer;
     document.querySelector('h1').textContent=data().site.name;logo.setAttribute('aria-label',data().site.name);document.title=data().site.name;
