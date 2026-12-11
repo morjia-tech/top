@@ -3,7 +3,7 @@
   const $=s=>document.querySelector(s),api=window.MorjiaManagerApi,schema=window.MorjiaManagerSchema;
   let target='site',section='site',content=null,state=null,dirty=false,busy=false,pendingImages=0,generation=0,ready=false;
   const siteSections={site:'サイトの設定',home:'HOME',works:'WORKS',gallery:'GALLERY',about:'ABOUT',links:'LINKS',contact:'CONTACT',navigation:'メニューの表示名'};
-  const roomSections={dialogue:'セリフ・調べる',games:'ゲーム機のメニュー',computer:'パソコンのメニュー',battle:'フィールドの戦闘',portal:'旅の扉',sound:'音楽・足音',room:'部屋の設定',library:'本・ノート（保存済み）'};
+  const roomSections={dialogue:'セリフ・調べる',games:'ゲーム機のメニュー',computer:'パソコンのメニュー',battle:'フィールドの戦闘',portal:'旅の扉',sound:'音楽・足音',room:'部屋の設定'};
   const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   function status(text,error=false){$('#status').textContent=text;$('#status').dataset.error=String(error);}
   function changed(){dirty=true;updateState();}
@@ -66,11 +66,14 @@
     if(target==='site')renderSite(host);else renderRoom(host);
   }
   function renderSite(host){
-    if(section==='site')fields(host,content.site,[['name','サイト名'],['description','サイトの説明','textarea'],['logo','ロゴ画像','image'],['favicon','ブラウザのアイコン','image'],['footer','フッター']]);
-    if(section==='home')fields(host,content.home,[['tagline','短いひとこと'],['title','見出し'],['introduction','紹介文','textarea'],['banner','バナー画像','image'],['bannerAlt','バナーの説明'],['image','紹介画像','image'],['imageAlt','紹介画像の説明']]);
+    if(section==='site'){
+      fields(host,content.site,[['name','サイト名'],['description','サイトの説明','textarea'],['logo','ロゴ画像','image'],['favicon','ブラウザのアイコン','image'],['footer','フッター']]);
+      fields(host,content.home,[['banner','ロゴ未設定時の画像','image','ロゴ画像が空欄のとき、このバナーの中央部分を使います。']]);
+    }
+    if(section==='home')fields(host,content.home,[['tagline','短いひとこと'],['title','見出し'],['introduction','紹介文','textarea']]);
     if(section==='about')fields(host,content.about,[['name','名前'],['biography','自己紹介','textarea'],['skills','得意なこと・使用技術','lines','1行に1つずつ入力'],['image','画像','image'],['imageAlt','画像の説明']]);
-    if(section==='contact')fields(host,content.contact,[['formEnabled','サイト内の問い合わせフォームを表示する','checkbox'],['message','お問い合わせの案内','textarea'],['email','メールアドレス','email'],['formUrl','フォームのURL']]);
-    if(section==='navigation')fields(host,content.navigation,Object.keys(content.navigation).map(k=>[k,k.toUpperCase()]));
+    if(section==='contact')fields(host,content.contact,[['formEnabled','サイト内の問い合わせフォームを表示する','checkbox'],['message','お問い合わせの案内','textarea'],['formUrl','フォームのURL']]);
+    if(section==='navigation')fields(host,content.navigation,['home','works','gallery','about','links','contact'].map(k=>[k,k.toUpperCase()]));
     if(section==='works')collection(host,content.works,'作品',()=>({id:id('work'),title:'',category:'GAME',status:'MAKING',summary:'',description:'',thumbnail:'',requirePlayPassword:true}), (body,item)=>fields(body,item,[['title','作品名'],['id','作品ID','text','半角英数字・ハイフン。公開後は変更しないでください。'],['category','カテゴリ','select','',['','GAME','TOOL / APP','OTHER']],['status','ステータス','select','',['','MAKING','TEST PLAY','RELEASED']],['thumbnail','サムネイル','image'],['summary','短い説明','textarea'],['description','詳しい説明','textarea'],['testPlayUrl','TEST PLAYのURL'],['requirePlayPassword','ゲームを開くときに共通パスワードを要求','checkbox'],['linkUrl','リンク'],['downloadUrl','ダウンロードURL'],['externalUrl','外部サイトURL'],['videoUrl','動画URL'],['screenshots','スクリーンショットのURL','lines','1行に1つずつ'],['technologies','使用技術','lines','1行に1つずつ'],['github','GitHub URL'],['itch','itch.io URL'],['steam','Steam URL']]));
     if(section==='gallery')collection(host,content.gallery,'画像',()=>({image:'',title:'',comment:'',category:'',galleryGroup:'オリキャラ'}),(body,item)=>fields(body,item,[['image','画像','image'],['title','タイトル'],['comment','コメント','textarea'],['galleryGroup','グループ','select','',['オリキャラ','ファンアート']],['category','カテゴリ']]));
     if(section==='links')collection(host,content.links.items,'リンク',()=>({name:'',url:'',description:''}),(body,item)=>fields(body,item,[['name','名前'],['url','URL'],['description','短い説明','textarea']]));
@@ -79,28 +82,23 @@
     const s=content.settings;
     if(section==='dialogue'){
       host.append(make('p','改行で行を分け、空行で次のセリフに分けられます。セリフを空にすると表示しません。','help'));
-      const order=['mother','bookshelf','bookshelf2','computer','tv1','ps5Controller','console','bed'];const all=[...order.filter(k=>content.objects[k]),...Object.keys(content.objects).filter(k=>!order.includes(k))];
-      for(const key of all){const obj=content.objects[key],entry=make('details',undefined,'entry');entry.append(make('summary',obj.name||key));const body=make('div',undefined,'entry-body');entry.append(body);host.append(entry);fields(body,obj,Object.keys(obj).filter(k=>typeof obj[k]==='string').map(k=>[k,({name:'調べる対象の名前',message:'セリフ',enter:'ベッドに乗ったとき',sleep:'寝るとき',wake:'起きるとき'})[k]||k,k==='name'?'text':'textarea']));}
+      const targets=[['mother','おかあさん'],['bookshelf','左の本棚'],['bookshelf2','右の本棚'],['computer','パソコン'],['tv1','1階のテレビ'],['tv2','2階のテレビ'],['ps5Controller','PS5のコントローラー']];
+      for(const [key,label] of targets){const obj=content.objects[key];if(!obj)continue;const entry=make('details',undefined,'entry');entry.append(make('summary',label));const body=make('div',undefined,'entry-body');entry.append(body);host.append(entry);fields(body,obj,[['name','調べる対象の名前'],['message','セリフ','textarea']]);}
     }
     if(section==='games'){
-      fields(host,content.pages.console,[['title','画面タイトル'],['body','説明文','textarea']]);
       collection(host,content.games,'ゲーム',()=>({id:id('game'),title:'',tagline:'',description:'',image:'',url:'',visible:true}),(body,item)=>fields(body,item,[['title','ゲーム名'],['id','ゲームID'],['visible','メニューに表示する','checkbox'],['image','ゲーム画像','image'],['tagline','短い説明'],['description','詳しい説明','textarea'],['url','ゲームのURL','text','https://… または ./games/作品名/。ゲーム本体のファイルはGitHubへ配置します。']]));
     }
     if(section==='computer'){
       host.append(make('p','青い選択画面に置く項目。最大9枠、左上から順に配置されます。空欄の枠も追加できます。','help'));
       collection(host,s.computer.stages,'枠',()=>({name:'',title:'',description:'',kind:'cat',color:'#83c9ff',page:''}),(body,item)=>{
-        fields(body,item,[['name','名前'],['title','タイトル'],['description','説明','textarea'],['kind','顔の表示','select','',['cat','empty']],['color','色（例：#83c9ff）']]);
+        fields(body,item,[['title','項目名','text','管理室の一覧と読み上げに使います。'],['kind','顔の表示','select','',['cat','empty']],['color','色（例：#83c9ff）']]);
         field(grid(body),item,'page','開くゲーム','select','ゲーム機メニューに登録したゲームを選べます。',['', 'console',...content.games.map(g=>'game:'+g.id)]);
       },9);
     }
     if(section==='battle')fields(host,s.battle,[['enabled','外でスライムと遭遇する','checkbox'],['enemyName','敵の名前'],['enemyImage','敵の画像','image','透過PNG推奨。表示の大きさはゲーム側で揃えます。'],['background','戦闘背景','image'],['playerHp','モルジアのHP','number'],['enemyHp','敵のHP','number'],['playerDamageMin','モルジアの最小ダメージ','number'],['playerDamageMax','モルジアの最大ダメージ','number'],['enemyDamageMin','敵の最小ダメージ','number'],['enemyDamageMax','敵の最大ダメージ','number'],['firstDistance','最初の遭遇までの距離','number'],['minDistance','次の遭遇までの最小距離','number'],['maxDistance','次の遭遇までの最大距離','number']]);
     if(section==='portal')fields(host,s.portal,[['url','旅の扉の行き先','text','通常は https://morjia-tech.github.io/top/']]);
     if(section==='sound')fields(host,s.sound,[['roomMusicFile','部屋・家内のBGM URL','text','標準：ピコピコディスコ'],['fieldMusicFile','フィールドのBGM URL','text','標準：朝焼け'],['battleMusicFile','戦闘のBGM URL','text','標準：魔女のレベル上げ'],['musicVolume','BGM音量','number','0〜1。現在の標準は0.22'],['footstepVolume','足音の音量','number','0〜3。現在の標準は1.25']]);
-    if(section==='room')fields(host,content.room,Object.keys(content.room).filter(k=>typeof content.room[k]==='string').map(k=>[k,({title:'部屋のタイトル',speaker:'話す人の名前',welcome:'入室時',idle:'立ち止まるとき',walking:'歩くとき',blocked:'進めないとき'})[k]||k,k==='title'||k==='speaker'?'text':'textarea']));
-    if(section==='library'){
-      host.append(make('p','以前の本・ノートの保存内容。部屋で表示される場所は、現在のゲーム側の設定に従います。','help'));
-      for(const key of ['articles','notes']){const d=make('details',undefined,'collection');d.append(make('summary',key==='articles'?'本':'ノート'));host.append(d);collection(d,content[key],key==='articles'?'本':'ノート',()=>({id:id(key),title:'',body:'',image:'',url:'',visible:true}),(body,item)=>fields(body,item,[['title','タイトル'],['id','ID'],['body','本文','textarea'],['image','画像','image'],['url','URL'],['visible','表示する','checkbox']]));}
-    }
+    if(section==='room')fields(host,content.room,[['title','部屋のタイトル'],['speaker','話す人の名前']]);
   }
   async function load(){
     ready=false;updateState();status('読み込んでいます…');
