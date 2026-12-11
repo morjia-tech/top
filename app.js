@@ -125,6 +125,11 @@
       });
       main.append(button); return;
     }
+    // 別タブに開いた入口で認証を終えてから、そのタブを作品本体へ移す。
+    if (new URLSearchParams(location.search).get('open') === '1') {
+      const target = (work.category === 'GAME' ? [work.testPlayUrl, work.linkUrl, work.externalUrl] : [work.linkUrl, work.externalUrl]).map(safeUrl).find(Boolean);
+      if (target && target !== location.href) { location.replace(target); return; }
+    }
     copy(main, work.description || work.summary);
     append(main, image(work.thumbnail, work.title, 'feature-image'));
     if (work.technologies?.length) { main.append(node('h2', ui.technologies)); tags(main, work.technologies); }
@@ -167,7 +172,7 @@
   }
   function canPlay(work) { return work.category === 'GAME' && work.status === 'TEST PLAY' && safeUrl(work.testPlayUrl); }
   // サイト内のゲーム入口だけを切り替える設定。非公開ファイルの認証とは独立。
-  function requiresEntryPassword(work) { return !(canPlay(work) && work.requirePlayPassword === false); }
+  function requiresEntryPassword(work) { return !(work.category === 'GAME' && safeUrl(work.testPlayUrl) && work.requirePlayPassword === false); }
   function workEntryLocked(work) {
     if (!requiresEntryPassword(work)) return false;
     if (window.MorjiaMembers.valid()) return false;

@@ -48,6 +48,7 @@ html[data-palette=moon] .work-card{background:linear-gradient(150deg,#20324f8c,#
 html[data-palette=moon] .work-card:hover{border-color:#d7bc7e80;box-shadow:0 8px 22px #07122125}
 .work-body{padding:22px;gap:14px}
 .work-body h3{font-size:19px;line-height:1.55}
+.work-title-link{text-decoration:none}.work-title-link:hover{text-decoration:underline}
 .work-body .copy{font-size:15px;line-height:1.9}
 .work-category,.work-status{font-size:12px}
 .work-body .content-button{font-size:14px;min-height:40px;padding:7px 17px}

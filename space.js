@@ -54,7 +54,13 @@
   function copy(text,cls='copy'){return text?el('p',text,cls):null;}
   function button(text,click,cls='content-button'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',click);return b;}
   function external(text,href,cls='content-button'){const value=safeUrl(href);if(!value)return null;const a=el('a',text,cls);a.href=value;a.target='_blank';a.rel='noopener noreferrer';return a;}
-  function contentHref(route){const address=new URL('content.html',location.href);address.searchParams.set('v','content-night-1');address.hash=route;return address.href;}
+  function contentHref(route,launch=false){const address=new URL('content.html',location.href);address.searchParams.set('v','direct-open-1');if(launch)address.searchParams.set('open','1');address.hash=route;return address.href;}
+  function workLaunchUrl(work){return (work.category==='GAME'?[work.testPlayUrl,work.linkUrl,work.externalUrl]:[work.linkUrl,work.externalUrl]).map(safeUrl).find(Boolean)||'';}
+  function workOpenHref(work){
+    const target=workLaunchUrl(work),publicGame=work.category==='GAME'&&work.requirePlayPassword===false&&safeUrl(work.testPlayUrl);
+    const legacyLock=data().auth?.enabled&&work.access?.details;
+    return target&&publicGame&&!legacyLock?target:contentHref('work/'+encodeURIComponent(work.id),!!target);
+  }
   const compact=()=>innerHeight<520&&innerWidth>innerHeight;
   const pageSize=kind=>kind==='works'?(compact()?1:innerWidth>900?3:innerWidth>600?2:1):kind==='gallery'?(compact()?3:innerWidth>900?6:4):innerWidth>600?4:2;
   function pager(total,size,current,change){
@@ -72,7 +78,8 @@
     const body=el('div',undefined,'work-body'),meta=el('div',undefined,'work-meta');
     if(work.category)meta.append(el('span',work.category,'work-category'));
     if(work.status){const status=el('span',work.status,'work-status');status.dataset.status=work.status;meta.append(status);}
-    add(body,meta,el('h3',work.title||data().ui.noTitle),copy(work.summary),external('作品を開く',contentHref('work/'+encodeURIComponent(work.id))));
+    const heading=el('h3'),detail=external(work.title||data().ui.noTitle,contentHref('work/'+encodeURIComponent(work.id)),'work-title-link');detail.title='作品詳細を見る';heading.append(detail);
+    add(body,meta,heading,copy(work.summary),external('作品を開く',workOpenHref(work)));
     add(card,pic?cover:null,body);return card;
   }
   function works(){
