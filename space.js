@@ -2,7 +2,7 @@
   'use strict';
   const root=document.querySelector('#space'),dialog=document.querySelector('#space-panel'),content=document.querySelector('#panel-content'),title=document.querySelector('#panel-title'),context=document.querySelector('#panel-context');
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),sections=['welcome','works','gallery','about','links','contact'];
-  const palettes={ivory:{name:'アイボリー',ink:null,background:'#faf6ed'},moon:{name:'月夜',ink:[244,234,212],background:'#101f39'},sage:{name:'セージ',ink:[55,76,64],background:'#e5ecdf'},rose:{name:'ローズ',ink:[92,62,66],background:'#f1e3df'},lilac:{name:'すみれ',ink:[78,67,94],background:'#e9e4f0'}};
+  const palettes={ivory:{name:'アイボリー',ink:null,background:'#faf6ed'},moon:{name:'月夜',ink:[244,234,212],background:'#030916'},sage:{name:'セージ',ink:[55,76,64],background:'#e5ecdf'},rose:{name:'ローズ',ink:[92,62,66],background:'#f1e3df'},lilac:{name:'すみれ',ink:[78,67,94],background:'#e9e4f0'}};
   let palette=new URL(location.href).searchParams.get('palette')||'moon',logoBase=null;
   if(!palettes[palette])palette='moon';
   let active='',opener=null,workPage=0,workFilter='',artPage=0,artGroup='オリキャラ',selectedArt=null,artOpener='',linkPage=0,closeToken=0,closing=false,panelAnimation=null;
