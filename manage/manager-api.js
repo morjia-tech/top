@@ -31,17 +31,20 @@
   async function load(target){
     const [rows,drafts]=await Promise.all([published(target),request('/rest/v1/morjia_manager_drafts?target=eq.'+target+'&select=content,revision,base_revision,updated_at',{auth:true})]);
     if(!rows[0]){const e=Error('初回設定が必要です。');e.setup=true;throw e;}
-    return {published:rows[0],draft:drafts[0]||{content:rows[0].content,revision:-1,base_revision:rows[0].revision}};
+    const clean=value=>target==='site'?window.MorjiaSchema.publicData(value):value;
+    const publishedRow={...rows[0],content:clean(rows[0].content)};
+    const draft=drafts[0]?{...drafts[0],content:clean(drafts[0].content)}:{content:publishedRow.content,revision:-1,base_revision:publishedRow.revision};
+    return {published:publishedRow,draft};
   }
   const rpc=(name,body)=>request('/rest/v1/rpc/morjia_manager_'+name,{method:'POST',body,auth:true});
   window.MorjiaManagerApi={login,load,
     inbox:(filter,offset)=>request('/rest/v1/rpc/morjia_contact_inbox',{method:'POST',body:{p_filter:filter,p_offset:offset},auth:true}),
     inboxMark:(id,action)=>request('/rest/v1/rpc/morjia_contact_mark',{method:'POST',body:{p_id:id,p_action:action},auth:true}),
-    save:(target,content,state)=>rpc('save',{p_target:target,p_content:content,p_expected_revision:state.revision,p_base_revision:state.base_revision}),
+    save:(target,content,state)=>rpc('save',{p_target:target,p_content:target==='site'?window.MorjiaSchema.publicData(content):content,p_expected_revision:state.revision,p_base_revision:state.base_revision}),
     publish:(target,state)=>rpc('publish',{p_target:target,p_expected_revision:state.revision}),
     reset:(target,state)=>rpc('reset',{p_target:target,p_expected_revision:state.revision}),
     history:target=>request('/rest/v1/morjia_manager_history?target=eq.'+target+'&select=id,revision,saved_at&order=id.desc&limit=10',{auth:true}),
-    historyContent:async id=>(await request('/rest/v1/morjia_manager_history?id=eq.'+encodeURIComponent(id)+'&select=content',{auth:true}))[0]?.content,
+    historyContent:async id=>{const row=(await request('/rest/v1/morjia_manager_history?id=eq.'+encodeURIComponent(id)+'&select=content,target',{auth:true}))[0];return row?.target==='site'?window.MorjiaSchema.publicData(row.content):row?.content;},
     async logout(){const token=session?.access_token;session=null;if(token)try{await fetch(base+'/auth/v1/logout',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token},signal:AbortSignal.timeout(5000)});}catch{}}
   };
 })();

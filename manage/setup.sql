@@ -219,3 +219,45 @@ grant execute on function public.morjia_contact_state(),public.morjia_contact_su
 grant execute on function public.morjia_contact_inbox(text,integer),public.morjia_contact_mark(uuid,text) to authenticated;
 notify pgrst,'reload schema';
 commit;
+
+-- Keep retired private fields out of public content, including legacy editors.
+-- Existing administrator authentication, RLS and viewer passwords are unchanged.
+begin;
+create or replace function public.morjia_clean_public_site_fields()
+returns trigger language plpgsql security invoker set search_path='' as $$
+begin
+  if tg_table_name='morjia_manager_drafts' then
+    if new.target<>'site' then return new; end if;
+  end if;
+  new.content:=new.content-'auth';
+  if pg_catalog.jsonb_typeof(new.content->'contact')='object' then
+    new.content:=new.content#-'{contact,email}';
+  end if;
+  return new;
+end $$;
+revoke all on function public.morjia_clean_public_site_fields() from public,anon,authenticated;
+drop trigger if exists morjia_clean_site_fields on public.portfolio_content;
+create trigger morjia_clean_site_fields before insert or update of content on public.portfolio_content
+for each row execute function public.morjia_clean_public_site_fields();
+drop trigger if exists morjia_clean_site_fields on public.morjia_manager_drafts;
+create trigger morjia_clean_site_fields before insert or update of content on public.morjia_manager_drafts
+for each row execute function public.morjia_clean_public_site_fields();
+
+do $$
+declare previous public.portfolio_content; current_revision bigint;
+begin
+  select * into previous from public.portfolio_content where id='main' for update;
+  current_revision:=previous.revision;
+  if previous.content?'auth' or (previous.content->'contact')?'email' then
+    -- Recovery copy stays in the existing owner-only history, never public.
+    insert into public.morjia_manager_history(target,owner_id,content,revision)
+      values('site',previous.owner_id,previous.content,previous.revision);
+    update public.portfolio_content set content=content,revision=revision+1 where id='main'
+      returning revision into current_revision;
+  end if;
+  update public.morjia_manager_drafts set content=content,revision=revision+1,
+    base_revision=case when base_revision=previous.revision then current_revision else base_revision end
+    where target='site' and (content?'auth' or (content->'contact')?'email');
+end $$;
+notify pgrst,'reload schema';
+commit;

@@ -49,7 +49,7 @@
   const data=()=>window.SITE_DATA;
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const add=(parent,...nodes)=>{nodes.filter(Boolean).forEach(n=>parent.append(n));return parent;};
-  function safeUrl(value){if(typeof value!=='string'||!value.trim())return '';try{const u=new URL(value,location.href);return ['http:','https:'].includes(u.protocol)?u.href:'';}catch{return '';}}
+  function safeUrl(value){if(typeof value!=='string'||!value.trim())return '';try{const u=new URL(value,location.href);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
   function image(value,alt,cls){const src=typeof value==='string'&&/^data:image\/(?:png|jpeg|webp|gif);base64,[\w+/=]+$/.test(value)?value:safeUrl(value);if(!src)return null;const n=el('img',undefined,cls);n.src=src;n.alt=alt||'';n.loading='lazy';n.referrerPolicy='no-referrer';n.addEventListener('error',()=>n.replaceWith(el('span','画像を表示できません。','empty')),{once:true});return n;}
   function copy(text,cls='copy'){return text?el('p',text,cls):null;}
   function button(text,click,cls='content-button'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',click);return b;}

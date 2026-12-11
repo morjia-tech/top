@@ -1,2 +1,9 @@
 # Unity-generated debug output: keep locally, exclude from the public site.
 *_BurstDebugInformation_DoNotShip/
+
+# Historical distribution copies and local review files are not public pages.
+/github-upload/
+/update-files/
+/verify.cjs
+/site-preview.png
+/analytics.js

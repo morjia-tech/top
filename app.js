@@ -18,7 +18,7 @@
     if (typeof value !== 'string' || !value.trim()) return '';
     try {
       const url = new URL(value, location.href);
-      if (['http:', 'https:'].includes(url.protocol)) return url.href;
+      if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) return url.href;
       if (location.protocol === 'file:' && url.protocol === 'file:') return url.href;
     } catch { /* 不正なURLは非表示 */ }
     return '';

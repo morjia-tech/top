@@ -97,9 +97,10 @@
     validate(content);
     const allowed = {};
     for (const key of sections) allowed[key] = content[key];
+    const published = window.MorjiaSchema.publicData(allowed);
     const rows = await api(resource + '&revision=eq.' + revision, {
       method: 'PATCH', token: await accessToken(),
-      body: { content: allowed, revision: revision + 1 }, headers: { Prefer: 'return=representation' }
+      body: { content: published, revision: revision + 1 }, headers: { Prefer: 'return=representation' }
     });
     if (!rows?.length) throw new Error('別の画面で更新されたか、編集権限がありません。入力を控え、編集画面を閉じて再ログインし、最新内容を確認してください。');
     documentRow = rows[0]; apply(documentRow.content);
@@ -113,7 +114,7 @@
   function editableData() {
     const result = {};
     for (const key of sections) result[key] = structuredClone(window.SITE_DATA[key]);
-    return result;
+    return window.MorjiaSchema.publicData(result);
   }
   window.MorjiaCloud = { configured, login, save, logout, editableData, apply, get loadError() { return loadError; } };
   apply(defaults);
