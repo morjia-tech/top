@@ -10,7 +10,7 @@
   <script>
     // 編集・作品詳細・テストプレイは、既存の認証と表示処理へ引き継ぐ。
     if(new URLSearchParams(location.search).get('admin')==='1'||/^#(?:work|play|members)\//.test(location.hash)){
-      const destination=new URL('content.html',location.href);destination.search=location.search;destination.hash=location.hash;location.replace(destination.href);
+      const destination=new URL('content.html',location.href);destination.search=location.search;destination.searchParams.set('v','content-night-1');destination.hash=location.hash;location.replace(destination.href);
     }
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!['welcome','works','gallery','about','links','contact'].includes(location.hash.slice(1))){
       document.documentElement.dataset.entering='true';
@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="space-palettes.css?v=moon-20261207">
   <link rel="stylesheet" href="space-refine.css?v=logo-only-20261207">
   <link rel="stylesheet" href="planetarium.css?v=20261208-1">
-  <script defer src="site-data.js?v=contact-1"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=contact-1"></script><script defer src="contact.js?v=contact-1"></script><script defer src="cloud.js?v=no-analytics-1"></script><script defer src="manager-preview.js?v=manager-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=contact-no-address-1"></script><script defer src="planetarium.js?v=20261208-1"></script>
+  <script defer src="site-data.js?v=contact-1"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=contact-1"></script><script defer src="contact.js?v=contact-1"></script><script defer src="cloud.js?v=no-analytics-1"></script><script defer src="manager-preview.js?v=manager-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=content-night-1"></script><script defer src="planetarium.js?v=20261208-1"></script>
 <link rel="stylesheet" href="contact.css?v=contact-1">
 </head>
 <body>

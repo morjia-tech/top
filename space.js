@@ -54,7 +54,7 @@
   function copy(text,cls='copy'){return text?el('p',text,cls):null;}
   function button(text,click,cls='content-button'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',click);return b;}
   function external(text,href,cls='content-button'){const value=safeUrl(href);if(!value)return null;const a=el('a',text,cls);a.href=value;a.target='_blank';a.rel='noopener noreferrer';return a;}
-  function contentHref(route){const address=new URL('content.html',location.href);address.hash=route;return address.href;}
+  function contentHref(route){const address=new URL('content.html',location.href);address.searchParams.set('v','content-night-1');address.hash=route;return address.href;}
   const compact=()=>innerHeight<520&&innerWidth>innerHeight;
   const pageSize=kind=>kind==='works'?(compact()?1:innerWidth>900?3:innerWidth>600?2:1):kind==='gallery'?(compact()?3:innerWidth>900?6:4):innerWidth>600?4:2;
   function pager(total,size,current,change){
@@ -164,7 +164,7 @@
   function route(){
     const page=location.hash.slice(1);
     if(/^(?:work|play|members)\//.test(page)){
-      const destination=new URL('content.html',location.href);destination.search=location.search;destination.hash=location.hash;location.replace(destination.href);return;
+      const destination=new URL('content.html',location.href);destination.search=location.search;destination.searchParams.set('v','content-night-1');destination.hash=location.hash;location.replace(destination.href);return;
     }
     if(sections.includes(page))openPanel(page);else closePanel(false);
   }

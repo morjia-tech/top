@@ -1,0 +1,24 @@
+/* 以前の管理画面は従来の表示を保ち、閲覧者の詳細・ゲーム画面だけ夜空に統一。 */
+.content-night-sky,.content-night-nav{display:none}
+html[data-content-shell=night]{color-scheme:dark;--background:#020713;--surface:#101d32;--text:#f3e9d4;--muted:#c6b899;--accent:#dbc394;--on-accent:#14243a;--border:#63708480;--card-radius:14px}
+html[data-content-shell=night] body{min-height:100svh;background:#020713;color:var(--text);padding-bottom:32px}
+html[data-content-shell=night] .content-night-sky{display:block;position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(#020713,#07152c 55%,#173456)}
+html[data-content-shell=night] .header,html[data-content-shell=night] #footer,html[data-content-shell=night] .page-banner,html[data-content-shell=night] .morjia-pet-layer{display:none}
+html[data-content-shell=night] .content-night-nav{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:20px;width:min(1160px,calc(100% - 48px));margin:0 auto;padding:24px 4px 20px}
+.content-night-brand{font-family:'Morjia Quicksand','Zen Maru Gothic',sans-serif;font-weight:700;letter-spacing:.2em;font-size:19px;text-decoration:none;color:var(--text)}
+.content-night-return{font-size:14px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:24px;min-height:42px;padding:7px 20px;display:inline-flex;align-items:center}
+html[data-content-shell=night] #main{position:relative;z-index:1;width:min(1160px,calc(100% - 48px));min-height:0;margin:0 auto;padding:clamp(22px,3vw,38px);border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,#101d32ed,#071222f2);box-shadow:0 24px 80px #02071344;animation:content-arrive .45s ease both}
+html[data-content-shell=night] #main h1{font-family:'Morjia Quicksand','Zen Maru Gothic',sans-serif;font-size:clamp(25px,3.5vw,38px);font-weight:700;letter-spacing:.04em;margin-bottom:24px}
+html[data-content-shell=night] #main h2{font-size:20px}html[data-content-shell=night] #main .copy{color:#d7d9e2;font-size:16px;line-height:1.9}
+html[data-content-shell=night] #main[data-view=work]>.back{display:none}
+html[data-content-shell=night] .back{font-size:13px;color:var(--muted);margin-bottom:18px}
+html[data-content-shell=night] .button,html[data-content-shell=night] button{border-radius:24px;min-height:44px;font-size:14px;padding:9px 20px}
+html[data-content-shell=night] .game-frame{display:block;background:#000;border-color:#63708466;border-radius:12px}
+html[data-content-shell=night] .game-frame+.copy{font-size:13px!important;color:var(--muted)!important;margin-top:16px}
+html[data-content-shell=night] .members-slot{background:#14243a99}
+html[data-content-shell=night] .members-logout{position:relative;z-index:1;margin:18px max(24px,calc((100% - 1160px)/2)) 0 auto}
+html[data-content-shell=night] dialog::backdrop{background:#020713b8;backdrop-filter:blur(8px)}
+html[data-content-shell=night] dialog input{background:#13233d;color:var(--text);border-color:var(--border);font-size:16px}
+@keyframes content-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){html[data-content-shell=night] .content-night-nav{width:calc(100% - 28px);padding:16px 3px}.content-night-brand{font-size:17px}.content-night-return{font-size:13px;padding:7px 17px}html[data-content-shell=night] #main{width:calc(100% - 24px);padding:20px 16px;border-radius:13px}html[data-content-shell=night] #main .actions{gap:10px}html[data-content-shell=night] #main .feature-image{max-height:300px}}
+@media(prefers-reduced-motion:reduce){html[data-content-shell=night] #main{animation:none}}
