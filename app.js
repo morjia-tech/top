@@ -103,11 +103,6 @@
     heading(data.navigation.contact);
     copy(main, data.contact.message);
     const actions = node('div', undefined, 'actions');
-    if (data.contact.email) {
-      const mail = node('a', data.contact.email, 'button');
-      mail.href = 'mailto:' + encodeURIComponent(data.contact.email);
-      actions.append(mail);
-    }
     append(actions, link(ui.form, data.contact.formUrl, 'button secondary'));
     if(data.contact.formEnabled!==false&&window.MorjiaContact)void window.MorjiaContact.mount(main);
     if (actions.children.length) main.append(actions); else if(data.contact.formEnabled===false||!window.MorjiaContact)empty(ui.emptyContact);

@@ -111,9 +111,8 @@
   }
   function contact(){
     const n=el('section',undefined,'contact-copy');add(n,copy(data().contact.message));
-    if(data().contact.email){const a=el('a',data().contact.email,'contact-email');a.href='mailto:'+encodeURIComponent(data().contact.email);n.append(a);}
     add(n,external(data().ui.form,data().contact.formUrl));content.append(n);
-    if(data().contact.formEnabled!==false&&window.MorjiaContact)void window.MorjiaContact.mount(n);else if(!data().contact.email&&!data().contact.formUrl)n.append(empty(data().ui.emptyContact));
+    if(data().contact.formEnabled!==false&&window.MorjiaContact)void window.MorjiaContact.mount(n);else if(!data().contact.formUrl)n.append(empty(data().ui.emptyContact));
   }
   function galleryBack(){selectedArt=null;renderContent(artOpener);}
   function renderContent(focusKey){
