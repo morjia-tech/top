@@ -15,6 +15,7 @@
       data.gallery = (data.gallery || []).map(item => ({ ...item,
         galleryGroup: ['オリキャラ', 'ファンアート'].includes(item.galleryGroup) ? item.galleryGroup : (item.category === 'ファンアート' ? 'ファンアート' : 'オリキャラ')
       }));
+      data.contact = { ...data.contact, formEnabled: data.contact?.formEnabled !== false };
       const links = data.links || {};
       if (!Array.isArray(links.items)) {
         const names = { github: 'GitHub', itch: 'itch.io', x: 'X', steam: 'Steam' };

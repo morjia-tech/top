@@ -35,6 +35,8 @@
   }
   const rpc=(name,body)=>request('/rest/v1/rpc/morjia_manager_'+name,{method:'POST',body,auth:true});
   window.MorjiaManagerApi={login,load,
+    inbox:(filter,offset)=>request('/rest/v1/rpc/morjia_contact_inbox',{method:'POST',body:{p_filter:filter,p_offset:offset},auth:true}),
+    inboxMark:(id,action)=>request('/rest/v1/rpc/morjia_contact_mark',{method:'POST',body:{p_id:id,p_action:action},auth:true}),
     save:(target,content,state)=>rpc('save',{p_target:target,p_content:content,p_expected_revision:state.revision,p_base_revision:state.base_revision}),
     publish:(target,state)=>rpc('publish',{p_target:target,p_expected_revision:state.revision}),
     reset:(target,state)=>rpc('reset',{p_target:target,p_expected_revision:state.revision}),

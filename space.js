@@ -112,7 +112,8 @@
   function contact(){
     const n=el('section',undefined,'contact-copy');add(n,copy(data().contact.message));
     if(data().contact.email){const a=el('a',data().contact.email,'contact-email');a.href='mailto:'+encodeURIComponent(data().contact.email);n.append(a);}
-    add(n,external(data().ui.form,data().contact.formUrl));if(!data().contact.email&&!data().contact.formUrl)n.append(empty(data().ui.emptyContact));content.append(n);
+    add(n,external(data().ui.form,data().contact.formUrl));content.append(n);
+    if(data().contact.formEnabled!==false&&window.MorjiaContact)void window.MorjiaContact.mount(n);else if(!data().contact.email&&!data().contact.formUrl)n.append(empty(data().ui.emptyContact));
   }
   function galleryBack(){selectedArt=null;renderContent(artOpener);}
   function renderContent(focusKey){
@@ -204,7 +205,7 @@
     const favicon=data().site.favicon;if(favicon){const url=/^data:image\/(png|jpeg|webp|gif);base64,[\w+/=]+$/.test(favicon)?favicon:safeUrl(favicon);if(url){let link=document.querySelector('link[rel="icon"]');if(!link){link=el('link');link.rel='icon';document.head.append(link);}link.href=url;}}
     document.querySelectorAll('[data-page]').forEach(a=>{const label=a.querySelector('.menu-title');if(label)label.textContent=data().navigation[a.dataset.page];});if(active)renderContent();
   }
-  let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(active)renderContent();},100);});
+  let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(active&&active!=='contact')renderContent();},100);});
   addEventListener('hashchange',route);addEventListener('morjia-content-updated',updateBrand);applyPalette(palette);updateBrand();route();window.SITE_READY.then(updateBrand);
   addEventListener('popstate',()=>applyPalette(new URL(location.href).searchParams.get('palette')||'moon'));
   if(document.documentElement.dataset.entering)Promise.race([Promise.allSettled([logoReady,document.fonts.ready]),new Promise(resolve=>setTimeout(resolve,1000))]).then(enterSpace);

@@ -67,6 +67,7 @@ window.SITE_DATA = {
     custom: []
   },
   contact: {
+    formEnabled: true,
     message: "",
     email: "",
     formUrl: ""               // 外部のお問い合わせフォームのURL（任意）

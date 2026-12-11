@@ -109,7 +109,8 @@
       actions.append(mail);
     }
     append(actions, link(ui.form, data.contact.formUrl, 'button secondary'));
-    if (actions.children.length) main.append(actions); else empty(ui.emptyContact);
+    if(data.contact.formEnabled!==false&&window.MorjiaContact)void window.MorjiaContact.mount(main);
+    if (actions.children.length) main.append(actions); else if(data.contact.formEnabled===false||!window.MorjiaContact)empty(ui.emptyContact);
   }
   function renderDetail(id) {
     const work = data.works.find(item => item.id === id);
