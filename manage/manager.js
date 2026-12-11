@@ -95,7 +95,7 @@
     }
     if(section==='battle')fields(host,s.battle,[['enabled','外でスライムと遭遇する','checkbox'],['enemyName','敵の名前'],['enemyImage','敵の画像','image','透過PNG推奨。表示の大きさはゲーム側で揃えます。'],['background','戦闘背景','image'],['playerHp','モルジアのHP','number'],['enemyHp','敵のHP','number'],['playerDamageMin','モルジアの最小ダメージ','number'],['playerDamageMax','モルジアの最大ダメージ','number'],['enemyDamageMin','敵の最小ダメージ','number'],['enemyDamageMax','敵の最大ダメージ','number'],['firstDistance','最初の遭遇までの距離','number'],['minDistance','次の遭遇までの最小距離','number'],['maxDistance','次の遭遇までの最大距離','number']]);
     if(section==='portal')fields(host,s.portal,[['url','旅の扉の行き先','text','通常は https://morjia-tech.github.io/top/']]);
-    if(section==='sound')fields(host,s.sound,[['musicFile','BGMファイルのURL','text','音声ファイルはGitHubへ配置してURLを指定します。'],['musicVolume','BGM音量','number','0〜1。現在の標準は0.22'],['footstepVolume','足音の音量','number','0〜3。現在の標準は1.25']]);
+    if(section==='sound')fields(host,s.sound,[['roomMusicFile','部屋・家内のBGM URL','text','標準：ピコピコディスコ'],['fieldMusicFile','フィールドのBGM URL','text','標準：朝焼け'],['battleMusicFile','戦闘のBGM URL','text','標準：魔女のレベル上げ'],['musicVolume','BGM音量','number','0〜1。現在の標準は0.22'],['footstepVolume','足音の音量','number','0〜3。現在の標準は1.25']]);
     if(section==='room')fields(host,content.room,Object.keys(content.room).filter(k=>typeof content.room[k]==='string').map(k=>[k,({title:'部屋のタイトル',speaker:'話す人の名前',welcome:'入室時',idle:'立ち止まるとき',walking:'歩くとき',blocked:'進めないとき'})[k]||k,k==='title'||k==='speaker'?'text':'textarea']));
     if(section==='library'){
       host.append(make('p','以前の本・ノートの保存内容。部屋で表示される場所は、現在のゲーム側の設定に従います。','help'));
