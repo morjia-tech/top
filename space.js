@@ -171,11 +171,11 @@
   document.querySelector('#panel-x').addEventListener('click',()=>closePanel());document.querySelector('#panel-close').addEventListener('click',()=>closePanel());
   dialog.addEventListener('cancel',event=>{event.preventDefault();if(selectedArt)galleryBack();else closePanel();});
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closePanel();});
-  const logo=document.querySelector('#space-logo'),source=new Image();
+  const logo=document.querySelector('#space-logo');let logoSource='',logoEpoch=0,colorizeLogo=true;
   let resolveLogo;const logoReady=new Promise(resolve=>{resolveLogo=resolve;});
   function paintLogo(){
     if(!logoBase)return;const pixels=new ImageData(new Uint8ClampedArray(logoBase.data),logoBase.width,logoBase.height),ink=palettes[palette].ink;
-    if(ink)for(let i=0;i<pixels.data.length;i+=4){pixels.data[i]=ink[0];pixels.data[i+1]=ink[1];pixels.data[i+2]=ink[2];}
+    if(ink&&colorizeLogo)for(let i=0;i<pixels.data.length;i+=4){pixels.data[i]=ink[0];pixels.data[i+1]=ink[1];pixels.data[i+2]=ink[2];}
     logo.getContext('2d').putImageData(pixels,0,0);
   }
   function applyPalette(value,updateUrl=false){
@@ -183,16 +183,25 @@
     document.querySelector('meta[name="theme-color"]').content=palettes[palette].background;paintLogo();
     if(updateUrl){const address=new URL(location.href);address.searchParams.set('palette',palette);history.replaceState(null,'',address);}
   }
-  source.onload=()=>{
-    const c=logo.getContext('2d');c.drawImage(source,Math.round(source.width*.38),0,Math.round(source.width*.23),source.height,0,0,logo.width,logo.height);
-    const pixels=c.getImageData(0,0,logo.width,logo.height),p=pixels.data;
-    for(let i=0;i<p.length;i+=4){const ink=Math.max(0,Math.min(1,(170-p[i]*.2126-p[i+1]*.7152-p[i+2]*.0722)/90));p[i+3]*=ink;}
-    logoBase=pixels;paintLogo();logo.dataset.ready='true';resolveLogo();
-  };source.onerror=()=>resolveLogo();source.src='assets/morjia_banner_transparent.png';
+  function loadBrandLogo(){
+    const custom=!!data().site.logo,value=data().site.logo||data().home.banner||'assets/morjia_banner_transparent.png';
+    const url=/^data:image\/(png|jpeg|webp|gif);base64,[\w+/=]+$/.test(value)?value:safeUrl(value);
+    if(!url||url===logoSource)return;logoSource=url;const epoch=++logoEpoch,source=new Image();source.crossOrigin='anonymous';
+    source.onload=()=>{if(epoch!==logoEpoch)return;try{
+      const work=document.createElement('canvas');work.width=logo.width;work.height=logo.height;const c=work.getContext('2d');
+      if(custom){const scale=Math.min(work.width/source.width,work.height/source.height);c.drawImage(source,(work.width-source.width*scale)/2,(work.height-source.height*scale)/2,source.width*scale,source.height*scale);}
+      else c.drawImage(source,Math.round(source.width*.38),0,Math.round(source.width*.23),source.height,0,0,work.width,work.height);
+      const pixels=c.getImageData(0,0,work.width,work.height),p=pixels.data;
+      if(!custom)for(let i=0;i<p.length;i+=4){const ink=Math.max(0,Math.min(1,(170-p[i]*.2126-p[i+1]*.7152-p[i+2]*.0722)/90));p[i+3]*=ink;}
+      colorizeLogo=!custom;logoBase=pixels;paintLogo();logo.dataset.ready='true';resolveLogo();
+    }catch{resolveLogo();}};source.onerror=()=>resolveLogo();source.src=url;
+  }
   function updateBrand(){
     document.querySelector('#space-footer').textContent=data().site.footer;
     document.querySelector('h1').textContent=data().site.name;logo.setAttribute('aria-label',data().site.name);document.title=data().site.name;
     document.querySelector('meta[name="description"]').content=data().site.description||'';
+    loadBrandLogo();
+    const favicon=data().site.favicon;if(favicon){const url=/^data:image\/(png|jpeg|webp|gif);base64,[\w+/=]+$/.test(favicon)?favicon:safeUrl(favicon);if(url){let link=document.querySelector('link[rel="icon"]');if(!link){link=el('link');link.rel='icon';document.head.append(link);}link.href=url;}}
     document.querySelectorAll('[data-page]').forEach(a=>{const label=a.querySelector('.menu-title');if(label)label.textContent=data().navigation[a.dataset.page];});if(active)renderContent();
   }
   let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(active)renderContent();},100);});
