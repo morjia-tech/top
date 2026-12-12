@@ -3,6 +3,14 @@
   const categories = { TOOL: 'TOOL / APP', APP: 'TOOL / APP' };
   const statuses = { '制作中': 'MAKING', '公開済み': 'RELEASED', 'テストプレイ': 'TEST PLAY' };
   window.MorjiaSchema = {
+    // 公開用の保存データから、廃止したメール欄と古い簡易認証設定を除きます。
+    // 管理者ログインとEdge Functionsの閲覧パスワードは別の仕組みです。
+    publicData(source) {
+      const data = structuredClone(source);
+      delete data.auth;
+      if (data.contact && typeof data.contact === 'object' && !Array.isArray(data.contact)) delete data.contact.email;
+      return data;
+    },
     normalize(source) {
       const data = structuredClone(source);
       data.navigation = { ...data.navigation, gallery: 'GALLERY' };
@@ -15,6 +23,7 @@
       data.gallery = (data.gallery || []).map(item => ({ ...item,
         galleryGroup: ['オリキャラ', 'ファンアート'].includes(item.galleryGroup) ? item.galleryGroup : (item.category === 'ファンアート' ? 'ファンアート' : 'オリキャラ')
       }));
+      data.contact = { ...data.contact, formEnabled: data.contact?.formEnabled !== false };
       const links = data.links || {};
       if (!Array.isArray(links.items)) {
         const names = { github: 'GitHub', itch: 'itch.io', x: 'X', steam: 'Steam' };
@@ -25,6 +34,11 @@
       return data;
     },
     validate(content) {
+      const urls=[content.site?.logo,content.site?.favicon,content.home?.banner,content.home?.image,content.about?.image,content.contact?.formUrl];
+      for(const work of content.works||[])urls.push(...['thumbnail','testPlayUrl','linkUrl','externalUrl','downloadUrl','videoUrl','github','itch','steam'].map(k=>work[k]),...(work.screenshots||[]));
+      for(const item of content.gallery||[])urls.push(item.image);
+      for(const item of content.links?.items||[])urls.push(item.url);
+      for(const value of urls){if(typeof value!=='string'||!value.trim()||value.startsWith('data:image/'))continue;try{const url=new URL(value,'https://morjia-tech.github.io/top/');if(url.username||url.password)throw Error('private-url');}catch(error){if(error.message==='private-url')throw Error('ユーザー名やパスワードを含むURLは、公開データに保存できません。');}}
       const ids = new Set();
       for (const work of content.works || []) {
         if (!work.id || typeof work.id !== 'string' || ids.has(work.id)) throw new Error('作品IDは空欄にせず、重複しない値にしてください。');

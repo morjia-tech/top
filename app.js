@@ -18,7 +18,7 @@
     if (typeof value !== 'string' || !value.trim()) return '';
     try {
       const url = new URL(value, location.href);
-      if (['http:', 'https:'].includes(url.protocol)) return url.href;
+      if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) return url.href;
       if (location.protocol === 'file:' && url.protocol === 'file:') return url.href;
     } catch { /* 不正なURLは非表示 */ }
     return '';
@@ -133,13 +133,9 @@
     heading(data.navigation.contact);
     copy(main, data.contact.message);
     const actions = node('div', undefined, 'actions');
-    if (data.contact.email) {
-      const mail = node('a', data.contact.email, 'button');
-      mail.href = 'mailto:' + encodeURIComponent(data.contact.email);
-      actions.append(mail);
-    }
     append(actions, link(ui.form, data.contact.formUrl, 'button secondary'));
-    if (actions.children.length) main.append(actions); else empty(ui.emptyContact);
+    if(data.contact.formEnabled!==false&&window.MorjiaContact)void window.MorjiaContact.mount(main);
+    if (actions.children.length) main.append(actions); else if(data.contact.formEnabled===false||!window.MorjiaContact)empty(ui.emptyContact);
   }
   function renderDetail(id) {
     const work = data.works.find(item => item.id === id);
@@ -158,6 +154,11 @@
         }
       });
       main.append(button); return;
+    }
+    // 別タブに開いた入口で認証を終えてから、そのタブを作品本体へ移す。
+    if (new URLSearchParams(location.search).get('open') === '1') {
+      const target = (work.category === 'GAME' ? [work.testPlayUrl, work.linkUrl, work.externalUrl] : [work.linkUrl, work.externalUrl]).map(safeUrl).find(Boolean);
+      if (target && target !== location.href) { location.replace(target); return; }
     }
     copy(main, work.description || work.summary);
     append(main, image(work.thumbnail, work.title, 'feature-image'));
@@ -201,7 +202,7 @@
   }
   function canPlay(work) { return work.category === 'GAME' && work.status === 'TEST PLAY' && safeUrl(work.testPlayUrl); }
   // サイト内のゲーム入口だけを切り替える設定。非公開ファイルの認証とは独立。
-  function requiresEntryPassword(work) { return !(canPlay(work) && work.requirePlayPassword === false); }
+  function requiresEntryPassword(work) { return !(work.category === 'GAME' && safeUrl(work.testPlayUrl) && work.requirePlayPassword === false); }
   function workEntryLocked(work) {
     if (!requiresEntryPassword(work)) return false;
     if (window.MorjiaMembers.valid()) return false;

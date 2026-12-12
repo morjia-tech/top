@@ -1,38 +1,75 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-palette="moon">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MORJIA</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-RD2qs3BOIDPt62+JFVS9hVGe8jxJjIBmbRnGx4UoOi4=' 'sha256-oI/yQt6mSGb0qTa3QGa1z0n5ZqTLxkJ+55Lu/B461lQ='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://urfpvbuechlobeuxyicb.supabase.co; media-src 'self' https: blob:; frame-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#030916">
   <meta name="description" content="">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b5145'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='sans-serif' font-size='23' fill='white'%3EM%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=retro-studio-20261206">
-  <script defer src="site-data.js?v=top-20260920"></script>
-  <script defer src="cloud-config.js?v=top-20260920"></script>
-  <script defer src="data-schema.js?v=play-password-toggle-1"></script>
-  <script defer src="cloud.js?v=no-analytics-1"></script>
-  <script defer src="auth.js?v=top-20260920"></script>
-  <script defer src="members-auth.js?v=work-entry-1"></script>
-  <script defer src="members-content.js?v=members-1"></script>
-  <script defer src="app.js?v=retro-studio-20261206"></script>
-  <script defer src="morjia-pet.js?v=no-walk-sleep-1"></script>
-  <script defer src="admin.js?v=no-analytics-1"></script>
+  <link rel="canonical" href="https://morjia-tech.github.io/top/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101f39'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='sans-serif' font-size='23' fill='%23f4ead4'%3EM%3C/text%3E%3C/svg%3E">
+  <script>
+    // 編集・作品詳細・テストプレイは、既存の認証と表示処理へ引き継ぐ。
+    if(new URLSearchParams(location.search).get('admin')==='1'||/^#(?:work|play|members)\//.test(location.hash)){
+      const destination=new URL('content.html',location.href);destination.search=location.search;destination.searchParams.set('v','content-night-1');destination.hash=location.hash;location.replace(destination.href);
+    }
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!['welcome','works','gallery','about','links','contact'].includes(location.hash.slice(1))){
+      document.documentElement.dataset.entering='true';
+    }
+    // ロゴの登場はこのサイトで完結する。以前の受け渡し情報は使わない。
+    try{sessionStorage.removeItem('morjia.portal-arrival.v1');}catch{}
+    if(document.documentElement.dataset.entering)window.MORJIA_ENTRY_TIMER=setTimeout(()=>{
+      delete document.documentElement.dataset.entering;delete document.documentElement.dataset.logoLanded;
+      document.querySelector('#arrival-bridge')?.remove();document.querySelector('#space')?.removeAttribute('inert');
+    },5000);
+  </script>
+  <style>
+    html[data-entering],html[data-entering] body{background:#000}
+    #arrival-bridge{position:fixed;inset:0;z-index:1000;background:#000;pointer-events:none}
+    #arrival-bridge[hidden],#arrival-mark[hidden],#arrival-bridge img[hidden]{display:none}
+    #arrival-mark{position:absolute;display:block;transform-origin:0 0}
+    #arrival-bridge img{display:block;width:100%;height:100%;max-width:none;transform-origin:center}
+  </style>
+  <title>MORJIA</title>
+  <link rel="stylesheet" href="fonts.css?v=privacy-1">
+  <link rel="stylesheet" href="space.css?v=moon-20261207">
+  <link rel="stylesheet" href="space-palettes.css?v=moon-20261207">
+  <link rel="stylesheet" href="space-refine.css?v=direct-open-1">
+  <link rel="stylesheet" href="planetarium.css?v=midnight-drift-1">
+  <link rel="stylesheet" href="menu-effects.css?v=subtle-mix-1">
+  <script defer src="site-data.js?v=public-snapshot-20261212"></script><script defer src="cloud-config.js?v=top-20260920"></script><script defer src="data-schema.js?v=privacy-1"></script><script defer src="contact.js?v=contact-1"></script><script defer src="cloud.js?v=privacy-1"></script><script defer src="manager-preview.js?v=manager-1"></script><script defer src="members-auth.js?v=work-entry-1"></script><script defer src="space.js?v=privacy-1"></script><script defer src="planetarium.js?v=midnight-drift-1"></script>
+<link rel="stylesheet" href="contact.css?v=contact-1">
+<script defer src="menu-effects.js?v=subtle-mix-1"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">本文へ移動</a>
-  <header class="header">
-    <a id="brand" class="brand" href="#home"></a>
-    <nav id="navigation" aria-label="メインナビゲーション"></nav>
-  </header>
-  <main id="main" tabindex="-1"><p class="site-loading" role="status">読み込み中…</p></main>
-  <footer id="footer"></footer>
-  <div class="morjia-pet-layer">
-    <canvas id="morjia-pet" class="morjia-pet" width="192" height="208" tabindex="0" role="button" aria-label="モルジアくんに話しかける"></canvas>
-    <div id="morjia-pet-speech" class="morjia-pet-speech" role="status"></div>
-  </div>
-  <noscript>このサイトの表示にはJavaScriptを有効にしてください。</noscript>
+  <div id="arrival-bridge" aria-hidden="true" hidden><span id="arrival-mark"><img alt="" hidden></span></div>
+  <script>
+    if(document.documentElement.dataset.entering)document.querySelector('#arrival-bridge').hidden=false;
+  </script>
+  <main class="space" id="space">
+    <h1 class="sr-only">MORJIA</h1>
+    <canvas id="planetarium-sky" aria-hidden="true"></canvas>
+    <div class="arrival-shade" aria-hidden="true"></div>
+    <div class="orbit-stage">
+      <a href="#welcome" class="logo-home" id="logo-home" aria-label="HOME・サイトの紹介" aria-haspopup="dialog">
+        <span class="logo-reveal"><span class="logo-drift"><canvas id="space-logo" width="588" height="510" role="img" aria-label="MORJIA モルジア"></canvas></span></span>
+      </a>
+      <nav class="floating-nav" aria-label="メインナビゲーション">
+        <a href="#works" class="floating-menu menu-works" data-page="works" aria-haspopup="dialog"><span class="menu-reveal"><span class="menu-drift"><span class="menu-spark" aria-hidden="true"></span><span class="menu-title">WORKS</span></span></span></a>
+        <a href="#gallery" class="floating-menu menu-gallery" data-page="gallery" aria-haspopup="dialog"><span class="menu-reveal"><span class="menu-drift"><span class="menu-spark" aria-hidden="true"></span><span class="menu-title">GALLERY</span></span></span></a>
+        <a href="#about" class="floating-menu menu-about" data-page="about" aria-haspopup="dialog"><span class="menu-reveal"><span class="menu-drift"><span class="menu-spark" aria-hidden="true"></span><span class="menu-title">ABOUT</span></span></span></a>
+        <a href="#links" class="floating-menu menu-links" data-page="links" aria-haspopup="dialog"><span class="menu-reveal"><span class="menu-drift"><span class="menu-spark" aria-hidden="true"></span><span class="menu-title">LINKS</span></span></span></a>
+        <a href="#contact" class="floating-menu menu-contact" data-page="contact" aria-haspopup="dialog"><span class="menu-reveal"><span class="menu-drift"><span class="menu-spark" aria-hidden="true"></span><span class="menu-title">CONTACT</span></span></span></a>
+      </nav>
+    </div>
+    <footer class="space-bottom"><span id="space-footer">MORJIA</span></footer>
+  </main>
+  <dialog id="space-panel" aria-labelledby="panel-title">
+    <header class="panel-header"><div><span class="panel-kicker">MORJIA</span><h2 id="panel-title">WORKS</h2></div><button type="button" class="panel-x" id="panel-x" aria-label="もどる">×</button></header>
+    <div id="panel-content" class="panel-content"></div>
+    <footer class="panel-footer"><span id="panel-context"></span><button type="button" id="panel-close">もどる</button></footer>
+  </dialog>
+  <noscript>JavaScriptを有効にしてください。</noscript>
 </body>
 </html>

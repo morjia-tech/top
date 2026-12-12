@@ -1,0 +1,16 @@
+@font-face{font-family:"Morjia Quicksand";src:url("assets/fonts/Quicksand.ttf") format("truetype");font-style:normal;font-weight:300 700;font-display:swap}
+/* 英字の見出しだけ変更し、日本語の本文と既存の編集画面は維持する。 */
+.menu-title,.panel-header h2,.panel-kicker,.space-bottom>span,.work-category,.work-status{font-family:"Morjia Quicksand","Zen Maru Gothic",sans-serif;font-weight:700}
+#planetarium-sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+html[data-palette=moon] .space{background:linear-gradient(#01030a,#030916 55%,#0a1729)}
+html:not([data-palette=moon]) #planetarium-sky{display:none}
+/* ロゴの背後の光・輪郭の発光・装飾用の軌道線は置かない。 */
+.logo-home::before,.logo-drift::before{content:none;display:none}
+html[data-palette] .logo-home #space-logo{filter:none}
+.faint-orbit,.light-pool,.far-stars,.dust{display:none}
+html[data-palette=moon] #space-panel{background:linear-gradient(145deg,#11213bf0,#080f20ed 75%);border-color:#cddcf336;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-palette=moon] #space-panel::backdrop{background:#02061073;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:sky-panel-in .56s ease-out}
+html[data-palette=moon] #space-panel.is-closing::backdrop{animation:sky-panel-out .24s ease-in forwards}
+@keyframes sky-panel-in{from{background:#02061000;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}to{background:#02061073;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}}
+@keyframes sky-panel-out{to{background:#02061000;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){html[data-palette=moon] #space-panel::backdrop{animation:none}}

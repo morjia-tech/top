@@ -71,7 +71,8 @@
       if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(type)) throw new Error('PNG・JPEG・WebP・GIFを選んでください。HEICはJPEG等に変換してください。');
       if (file.size > 20 * 1024 * 1024) throw new Error('画像が20MBを超えています。小さくしてから選んでください。');
       if (type === 'image/gif' && file.size > 1024 * 1024) throw new Error('アニメーションGIFは1MB以下にしてください。');
-      if (file.size <= 1024 * 1024) return { data: await read(new Blob([file], { type })), resized: false };
+      file = await window.MorjiaImagePrivacy.clean(file);
+      if (file.size <= 1024 * 1024) return { data: await read(file), resized: false };
       const url = URL.createObjectURL(file);
       try {
         const img = new Image(); img.src = url; await img.decode();
@@ -141,7 +142,7 @@
       ['site', 'サイト名', [['name', 'サイト名'], ['description', 'サイト説明'], ['footer', 'フッター']]],
       ['home', 'HOME', [['title', '大見出し', true], ['tagline', 'バナー下のひとこと'], ['introduction', '紹介文', true]]],
       ['about', 'ABOUT', [['name', '名前'], ['biography', '自己紹介', true]]],
-      ['contact', 'CONTACT', [['message', 'お問い合わせ案内', true], ['email', 'メールアドレス'], ['formUrl', 'お問い合わせフォームURL']]]
+      ['contact', 'CONTACT', [['message', 'お問い合わせ案内', true], ['formUrl', 'お問い合わせフォームURL']]]
     ];
     for (const [key, title, fields] of groups) {
       const panel = section(form, title);
@@ -158,7 +159,7 @@
       }
       passwordSelect.value = work.requirePlayPassword === false ? 'off' : 'on';
       passwordSelect.addEventListener('change', () => { work.requirePlayPassword = passwordSelect.value !== 'off'; changed(); });
-      passwordLabel.append(passwordSelect); panel.append(passwordLabel);
+      passwordLabel.append(passwordSelect); panel.append(passwordLabel); panel.append(el('p', 'サイトの入口の制限です。公開したゲームのURL自体は非公開になりません。', 'meta'));
       panel.append(el('p', 'カテゴリがGAME・ステータスがTEST PLAY・URL設定済みの作品に適用します。OFFなら詳細とゲームをそのまま開けます。別の限定コンテンツの鍵は変わりません。ゲームの直接URLを保護する機能ではありません。', 'meta'));
       imageField(panel, 'サムネイル画像', work, 'thumbnail');
       for (const [key, label, multiline] of [['title', '作品名'], ['summary', '短い説明', true], ['description', '詳しい説明', true], ['linkUrl', 'リンクURL'], ['testPlayUrl', 'TEST PLAY URL'], ['externalUrl', '外部サイトURL'], ['videoUrl', '動画URL'], ['downloadUrl', 'ダウンロードURL'], ['github', 'GitHub URL'], ['itch', 'itch.io URL'], ['steam', 'Steam URL']]) {

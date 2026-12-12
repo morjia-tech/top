@@ -1,0 +1,14 @@
+/* 採用した「控えめミックス」。浮遊の内側とは別の層で選択時だけ動かす。 */
+.menu-effect{position:relative;display:block;opacity:1;transform-origin:center;transition:transform .42s cubic-bezier(.18,.7,.2,1),opacity .4s}
+.floating-menu .menu-drift::before,.floating-menu .menu-title::after{content:none;display:none}
+.floating-menu.is-menu-selected .menu-drift{animation-play-state:paused}
+.floating-menu.is-menu-selected .menu-effect{transform:translateY(-10px) scale(1.14)}
+html[data-palette=moon] .space .floating-menu.is-menu-selected .menu-title{color:#c5eaff;text-shadow:0 0 17px #9bd6ff40}
+.floating-menu .menu-title{display:inline-block;transition:color .42s,text-shadow .42s,scale .12s}
+.floating-nav.has-menu-selection .floating-menu:not(.is-menu-selected) .menu-effect{opacity:.42}
+.floating-menu:active .menu-drift{scale:1}
+.floating-menu:active .menu-title{scale:.95}
+.menu-particles{position:absolute;inset:0;pointer-events:none}
+.menu-particle{position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:#daefff;box-shadow:0 0 7px #a2d7ff80;opacity:0;animation:menu-star-out 1.15s ease-out forwards;animation-delay:var(--wait)}
+@keyframes menu-star-out{0%{transform:translate(var(--sx),var(--sy)) scale(.3);opacity:0}20%{opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.menu-effect,.floating-menu .menu-title{transition:none}.floating-menu.is-menu-selected .menu-effect{transform:none}.floating-menu:active .menu-title{scale:1}.menu-particles{display:none}}

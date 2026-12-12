@@ -1,110 +1,134 @@
-/* 内容を変えるときは、基本的にこのファイルだけを編集します。
- * "" = 未入力。画像やURLが空なら、その項目は表示しません。
- * 文字列は引用符で囲み、項目の間にはカンマを入れてください。
- * 作品追加のコピー用ひな形は README.md にあります。
+/* 通常の内容編集は /manage/ の管理室で行います。
+ * このファイルはクラウドを読み込めない場合の、公開用の予備データです。
+ * 2026-12-12: 公開クラウドの revision 32 と同期しました。
+ * 管理室で編集しても、このファイルは自動では更新されません。
+ * パスワード・秘密鍵・非公開データは書かないでください。
+ * pet / ui は従来の動作設定。auth は旧機能との互換用で無効のままです。
  */
 window.SITE_DATA = {
-  site: {
-    name: "MORJIA",
-    description: "",          // 検索エンジン向けの説明
-    logo: "",                 // 例: assets/logo.png。空ならサイト名を表示
-    favicon: "",              // 空なら初期のMアイコン
-    footer: "MORJIA"
+  "site": {
+    "logo": "",
+    "name": "MORJIA",
+    "footer": "MORJIA",
+    "favicon": "",
+    "description": "もるじあ　といいます。\nよろしくお願いします。"
   },
-  navigation: {
-    home: "HOME", works: "WORKS", gallery: "GALLERY", about: "ABOUT", links: "LINKS", contact: "CONTACT"
+  "navigation": {
+    "home": "HOME",
+    "about": "ABOUT",
+    "links": "LINKS",
+    "works": "WORKS",
+    "contact": "CONTACT",
+    "gallery": "GALLERY"
   },
-  home: {
-    banner: "assets/morjia_banner_transparent.png",
-    bannerAlt: "MORJIA モルジア",
-    tagline: "なんかいろいろ作ってます。",
-    title: "作ってる途中も、\nちょっとだけ見せる。",
-    introduction: "ゲーム、ツール、物語、そのほか思いついたもの。\n完成したものも、まだ途中のものも、ゆるく置いていきます。",
-    image: "",
-    imageAlt: "",
-    worksButton: "WORKSを見る"
+  "home": {
+    "image": "",
+    "title": "",
+    "banner": "assets/morjia_banner_transparent.png",
+    "tagline": "つくってあそぼ",
+    "imageAlt": "",
+    "bannerAlt": "MORJIA モルジア",
+    "worksButton": "WORKSを見る",
+    "introduction": "ゲーム、ツール、イラスト、物語、そのほか思いついたもの。\nいろいろゆるく置いていきます。\n制作にはAI棒（ChatGPT）にも手伝ってもらっています。\n\n※画像・イラスト・制作物の無断転載・無断使用はNGです。"
   },
-  about: {
-    name: "MORJIA",
-    biography: "ゲームを作ったり、ツールを作ったり、物語を考えたりしています。その時おもしろそうだと思ったものを、そのまま作り始めがちです。\n\nこのサイトもたぶん、少しずつ変わります。",
-    image: "assets/morjia_icon.png",
-    imageAlt: "",
-    skills: []                 // 例: ["Unity", "JavaScript"]
+  "about": {
+    "name": "MORJIA（もるじあ）",
+    "image": "assets/morjia_icon.png",
+    "skills": [],
+    "imageAlt": "",
+    "biography": "ゲームを作ったり、ツールを作ったり、物語を考えたりしています。\nおもしろそうだと思ったものを、作り始め（て飽き）がちです。\n\n好きなもの\nゲーム・漫画\n好きなゲーム\nもういっぱいありすぎる\n好きな漫画\nありすぎて書ききれない"
   },
-  // 既存の2作品。すべて消して works: [] にしても表示は崩れません。
-  works: [
+  "works": [
     {
-      id: "sushi-pizza-cake", title: "寿司・ピザ・ケーキ", category: "GAME", status: "制作中",
-      summary: "食材を落として料理を作るゲーム。まだまだ改造中。",
-      description: "", thumbnail: "", screenshots: [], videoUrl: "", downloadUrl: "",
-      technologies: [], github: "", itch: "", steam: "", access: { details: false, download: false }
-    },
-    {
-      id: "miniv-editor", title: "MiniV Editor", category: "TOOL", status: "制作中",
-      summary: "表情やアニメ素材を触って遊べる、自作の小さなエディター。",
-      description: "", thumbnail: "", screenshots: [], videoUrl: "", downloadUrl: "",
-      technologies: ["Python", "Tkinter"], github: "", itch: "", steam: "", access: { details: false, download: false }
+      "id": "work-ef178884-c2da-4449-b578-6fdf67bd48fd",
+      "title": "スリーセブン",
+      "status": "TEST PLAY",
+      "linkUrl": "",
+      "summary": "某霊界探偵漫画から作ってみました！\n原作再現に力を入れました\n雰囲気は出たかなあと思います",
+      "category": "GAME",
+      "thumbnail": "",
+      "description": "",
+      "downloadUrl": "",
+      "externalUrl": "",
+      "testPlayUrl": "seven/index.html",
+      "requirePlayPassword": false
     }
   ],
-  gallery: [],
-  pet: {
-    enabled: true,
-    sprite: "assets/morjia_spritesheet.webp",
-    extraSprite: "assets/morjia_extra_actions.webp",
-    label: "モルジアくんに話しかける",
-    speed: 54,
-    actions: { sit: true, sleep: true, stretch: true, groom: true, peek: true },
-    clickMessages: ["にゃ。", "どうしたの。", "見てるよ。"],
-    idleMessages: ["ふーん、そういうことね。"]
+  "gallery": [],
+  "pet": {
+    "enabled": true,
+    "sprite": "assets/morjia_spritesheet.webp",
+    "extraSprite": "assets/morjia_extra_actions.webp",
+    "label": "モルジアくんに話しかける",
+    "speed": 54,
+    "actions": {
+      "sit": true,
+      "sleep": true,
+      "stretch": true,
+      "groom": true,
+      "peek": true
+    },
+    "clickMessages": [
+      "にゃ。",
+      "どうしたの。",
+      "見てるよ。"
+    ],
+    "idleMessages": [
+      "ふーん、そういうことね。"
+    ]
   },
-  links: {
-    items: [], // { name: "名前", url: "https://...", description: "説明（任意）" }
-    github: "",
-    itch: "",
-    x: "",
-    steam: "",
-    // 独自リンクの追加例: [{ label: "ブログ", url: "https://example.com" }]
-    custom: []
+  "links": {
+    "x": "https://x.com/morjia199",
+    "itch": "",
+    "items": [
+      {
+        "url": "https://x.com/morjia199",
+        "name": "X",
+        "description": ""
+      }
+    ],
+    "steam": "",
+    "custom": [],
+    "github": ""
   },
-  contact: {
-    message: "",
-    email: "",
-    formUrl: ""               // 外部のお問い合わせフォームのURL（任意）
+  "contact": {
+    "formUrl": "",
+    "message": "",
+    "formEnabled": true
   },
-  auth: {
-    enabled: false,             // trueで簡易パスワードを有効化
-    password: "",             // 有効化する前に設定してください
-    // 注意: これは画面上の簡易ロックです。秘密を守る認証ではありません。
-    // GitHub Pagesでは、この値・作品データ・ファイルは公開されます。
-    // 作品ごとの access.details / access.download も true にしてください。
+  "auth": {
+    "enabled": false,
+    "password": ""
   },
-  // 表示用の短い案内文やボタン名も、ここから変更できます。
-  ui: {
-    emptyWorks: "公開中の作品はありません。",
-    emptyAbout: "プロフィールは準備中です。",
-    emptyLinks: "リンクは準備中です。",
-    emptyContact: "お問い合わせ先は準備中です。",
-    backToWorks: "WORKSに戻る",
-    detail: "作品詳細",
-    technologies: "使用技術",
-    screenshots: "スクリーンショット",
-    video: "動画を見る",
-    download: "ダウンロード",
-    form: "お問い合わせフォーム",
-    github: "GitHub", itch: "itch.io", x: "X", steam: "Steam",
-    locked: "この作品の詳細にはパスワードが必要です。",
-    unlock: "パスワードを入力",
-    passwordLabel: "パスワード",
-    authTitle: "簡易パスワード",
-    authSubmit: "開く",
-    cancel: "キャンセル",
-    authError: "パスワードが違います。",
-    authUnconfigured: "パスワードが設定されていません。",
-    notFound: "ページが見つかりません。",
-    homeLink: "HOMEに戻る",
-    imageUnavailable: "画像を表示できません。",
-    skip: "本文へ移動",
-    navigationLabel: "メインナビゲーション",
-    noTitle: "名称未設定"
+  "ui": {
+    "emptyWorks": "公開中の作品はありません。",
+    "emptyAbout": "プロフィールは準備中です。",
+    "emptyLinks": "リンクは準備中です。",
+    "emptyContact": "お問い合わせ先は準備中です。",
+    "backToWorks": "WORKSに戻る",
+    "detail": "作品詳細",
+    "technologies": "使用技術",
+    "screenshots": "スクリーンショット",
+    "video": "動画を見る",
+    "download": "ダウンロード",
+    "form": "お問い合わせフォーム",
+    "github": "GitHub",
+    "itch": "itch.io",
+    "x": "X",
+    "steam": "Steam",
+    "locked": "この作品の詳細にはパスワードが必要です。",
+    "unlock": "パスワードを入力",
+    "passwordLabel": "パスワード",
+    "authTitle": "簡易パスワード",
+    "authSubmit": "開く",
+    "cancel": "キャンセル",
+    "authError": "パスワードが違います。",
+    "authUnconfigured": "パスワードが設定されていません。",
+    "notFound": "ページが見つかりません。",
+    "homeLink": "HOMEに戻る",
+    "imageUnavailable": "画像を表示できません。",
+    "skip": "本文へ移動",
+    "navigationLabel": "メインナビゲーション",
+    "noTitle": "名称未設定"
   }
 };

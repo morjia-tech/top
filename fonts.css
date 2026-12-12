@@ -1,0 +1,4 @@
+/* Same Japanese font, served by MORJIA instead of a third-party font service. */
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/ZenMaruGothic-Regular.ttf') format('truetype')}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:500;font-display:swap;src:url('assets/fonts/ZenMaruGothic-Medium.ttf') format('truetype')}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/ZenMaruGothic-Bold.ttf') format('truetype')}

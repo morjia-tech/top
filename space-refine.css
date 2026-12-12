@@ -1,0 +1,68 @@
+/* 月夜の仕上げ。空間の配置は共通のまま、光・文字・操作感を整える。 */
+.space-bottom{grid-template-columns:1fr}
+.menu-title{font-family:"Avenir Next","Segoe UI",sans-serif;font-size:20px;font-weight:400;letter-spacing:.24em}
+.logo-reveal,.menu-reveal{display:block}
+.orbit-stage{z-index:2;transition:opacity .4s}
+.space.is-panel-open .orbit-stage{opacity:.4}
+.arrival-shade{position:absolute;inset:0;z-index:1;background:#050b16;opacity:0;pointer-events:none}
+html[data-entering] .arrival-shade{opacity:1}
+html[data-entering] .logo-reveal,html[data-entering] .menu-reveal,html[data-entering] .space-bottom{opacity:0}
+html[data-entering] .logo-drift,html[data-entering] .menu-drift{animation-play-state:paused}
+html[data-entering] .arrival-shade{background:#000}
+html[data-entering] .logo-reveal{opacity:1}
+html[data-entering] #space-logo{opacity:0}
+html[data-entering][data-logo-landed] #space-logo{opacity:1}
+html[data-entering][data-logo-landed] .logo-drift{animation-play-state:running}
+.menu-drift{transition:color .24s;isolation:isolate}
+.menu-drift::before{content:'';position:absolute;inset:-12px -25px;background:radial-gradient(ellipse,#f7dfac0b,transparent 70%);opacity:0;transition:opacity .35s;pointer-events:none;z-index:-1}
+.menu-spark{transition:filter .3s,background-color .3s,opacity .3s,scale .3s}
+.floating-menu:hover .menu-drift::before,.floating-menu:focus-visible .menu-drift::before{opacity:1}
+.floating-menu:hover .menu-spark,.floating-menu:focus-visible .menu-spark{filter:drop-shadow(0 0 7px #e2c9908c);opacity:1;scale:1.18}
+.floating-menu:hover .menu-title::after,.floating-menu:focus-visible .menu-title::after{width:78%}
+.floating-menu:active .menu-drift{scale:.97}
+.logo-drift{animation-duration:12s}
+@keyframes logo-float{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(0,-10px) rotate(.4deg)}}
+.logo-home::before{content:'';position:absolute;inset:-30% -38%;border-radius:50%;background:radial-gradient(ellipse,#f0d99708,transparent 65%);pointer-events:none;opacity:.8}
+.space.is-panel-open .logo-drift,.space.is-panel-open .menu-drift,.space.is-panel-open .dust i,.space.is-panel-open .far-stars i,.is-paused .far-stars i{animation-play-state:paused}
+.far-stars{position:absolute;inset:0;pointer-events:none;display:none}
+.far-stars i{position:absolute;width:1px;height:1px;background:#cbd8eb;opacity:.2;animation:far-glint var(--star-time,18s) ease-in-out infinite;animation-delay:var(--star-delay,0s)}
+.far-stars i:nth-child(7n){width:2px;height:2px;background:#efdbaf;box-shadow:0 0 6px #efdbaf30}
+@keyframes far-glint{0%,100%{opacity:.1}50%{opacity:.35}}
+html[data-palette=moon]{--space-center:#1b2c49;--space-mid:#101f39;--space-edge:#091329;--paper:#192942;--surface-two:#243653;--surface-three:#13223c;--line:#657186;--muted:#c9bea5;--copy-ink:#d8ceb9}
+html[data-palette=moon] .space{background:radial-gradient(ellipse at 50% 44%,#35578225 0,transparent 48%),radial-gradient(ellipse at 14% 21%,#244e7420 0,transparent 55%),radial-gradient(ellipse at 50% 45%,var(--space-center),var(--space-mid) 48%,var(--space-edge) 100%)}
+html[data-palette=moon] .far-stars{display:block}
+html[data-palette=moon] .light-pool{background:radial-gradient(ellipse,#7383980c,transparent 68%);opacity:.8}
+html[data-palette=moon] .faint-orbit{opacity:.085}
+html[data-palette=moon] .logo-home canvas{filter:drop-shadow(0 0 17px #eddbad12) drop-shadow(0 8px 22px #050d1d18)}
+html[data-palette=moon] .logo-home:hover canvas,html[data-palette=moon] .logo-home:focus-visible canvas{filter:drop-shadow(0 0 23px #eddbad23)}
+html[data-palette=moon] .floating-menu:hover .menu-title,html[data-palette=moon] .floating-menu:focus-visible .menu-title{color:#fff1cf}
+html[data-palette=moon] #space-panel{background:linear-gradient(155deg,#1a2a45d6,#13223bd9);border-color:#c8b4865c;box-shadow:0 30px 110px #02091480,inset 0 1px #f3e9d412;-webkit-backdrop-filter:blur(18px) saturate(1.12);backdrop-filter:blur(18px) saturate(1.12);transform-origin:center}
+html[data-palette=moon] #space-panel::backdrop{background:#040d2038;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+html[data-palette=moon] .panel-header,html[data-palette=moon] .panel-footer{border-color:#c9b28524}
+.panel-header h2{font-family:"Avenir Next","Segoe UI",sans-serif;font-size:22px;font-weight:400;letter-spacing:.19em}
+.panel-x{transition:background-color .2s,color .2s;min-width:42px}
+.panel-content{scrollbar-width:thin;scrollbar-color:#a9926b65 transparent;scroll-padding:16px}
+.panel-footer>button,.content-button,.content-toolbar button,.pager button{transition:background-color .2s,border-color .2s,color .2s}
+.work-card{transition:border-color .25s,box-shadow .25s}
+html[data-palette=moon] .work-card{background:linear-gradient(150deg,#20324f8c,#182940b3);border-color:#cbb58c30}
+html[data-palette=moon] .work-card:hover{border-color:#d7bc7e80;box-shadow:0 8px 22px #07122125}
+.work-body{padding:22px;gap:14px}
+.work-body h3{font-size:19px;line-height:1.55}
+.work-title-link{text-decoration:none}.work-title-link:hover{text-decoration:underline}
+.work-body .copy{font-size:15px;line-height:1.9}
+.work-category,.work-status{font-size:12px}
+.work-body .content-button{font-size:14px;min-height:40px;padding:7px 17px}
+.work-card.without-image .work-body{padding-top:26px}
+.work-card.without-image .work-meta{padding-bottom:12px;border-bottom:1px solid #ad946a25}
+.gallery-card img{transition:background-color .25s,box-shadow .25s}
+html[data-palette=moon] .gallery-card:hover img{box-shadow:0 0 0 1px #d7bc7e7a,0 6px 22px #07122130}
+.link-card{transition:background-color .25s,border-color .25s}
+.gallery-members{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.gallery-members h3{width:100%;font-size:16px;font-weight:500;margin:0}
+html[data-palette=moon] .link-card:hover{border-color:#d7bc7e7a}
+@media(min-width:901px){#space-panel[data-page=works]{height:min(590px,calc(100dvh - 72px))}#space-panel[data-page=works].has-work-images{height:min(700px,calc(100dvh - 72px))}#space-panel[data-page=welcome]{height:min(560px,calc(100dvh - 72px))}#space-panel[data-page=contact]{height:min(470px,calc(100dvh - 72px))}#space-panel[data-page=links]{height:min(570px,calc(100dvh - 72px))}}
+@media(max-width:900px){.menu-title{font-size:18px}.menu-caption{font-size:13px}}
+@media(max-width:600px){.menu-title{font-size:15px;letter-spacing:.11em}.menu-caption{font-size:12px;letter-spacing:.02em}.menu-drift::before{inset:-8px -12px}.panel-header h2{font-size:19px}.work-body{padding:20px;gap:13px}.work-body h3{font-size:19px}.work-body .copy{font-size:15px}.panel-footer>button{min-height:42px}.far-stars i:nth-child(2n){display:none}}
+@media(max-width:360px){.menu-title{font-size:14px}.menu-caption{font-size:11px}}
+@media(max-height:520px) and (orientation:landscape){.menu-title{font-size:14px}.menu-caption{font-size:11px}.work-card.without-image{display:flex}.work-body,.work-card.without-image .work-body{padding:15px;gap:9px}.work-body h3{font-size:17px}.work-body .copy{font-size:14px}.work-body .content-button{min-height:36px;font-size:13px;padding:5px 13px}.panel-header h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.far-stars i{animation:none}.menu-drift::before,.menu-spark,.panel-x,.content-button,.work-card,.gallery-card img,.link-card,.orbit-stage{transition:none}html[data-entering] .logo-reveal,html[data-entering] .menu-reveal,html[data-entering] .space-bottom,html[data-entering] .space-top,html[data-entering] .palette-picker{opacity:1}.arrival-shade,html[data-entering] .arrival-shade{opacity:0}}
