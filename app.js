@@ -45,48 +45,78 @@
     items.forEach(text => list.append(node('li', text))); parent.append(list);
   }
   function empty(text) { main.append(node('p', text, 'empty')); }
-  function heading(title) { main.append(node('h1', title)); }
+  function heading(title) { main.append(node('h1', title, 'section-title')); }
+  // 小さなゲーム風アイコン。作品画像や管理データは変更しません。
+  function gameIcon(name) {
+    const paths = {
+      works: 'M4 5h8v1h2v2h1v5h-3v-2H4v2H1V8h1V6h2zm0 2v1H3v1h1v1h1V9h1V8H5V7zm7 1v2h2V8z',
+      gallery: 'M1 2h14v12H1zm2 2v7l3-3 3 3 2-2 2 2V4zm6 1h2v2H9z',
+      about: 'M3 2h2v2h6V2h2v2h1v7h-1v2h-2v1H5v-1H3v-2H2V4h1zm2 4v2h2V6zm4 0v2h2V6zM5 10v1h2v-1zm4 0v1h2v-1z',
+      links: 'M8 2h5v1h1v5h-1v1h-2V7h1V4H9v1H7V3h1zM3 7h2v2H4v3h3v-1h2v2H8v1H3v-1H2V8h1zm3 2 3-3h2v2l-3 3H6z',
+      contact: 'M1 3h14v10H1zm2 2v1h1v1h1v1h2v1h2V8h2V7h1V6h1V5zm0 3v3h3V9H4V8zm7 1v2h3V8h-1v1z',
+      tools: 'M2 3h5v2H4v6h8V9h2v4H2zm7-2h6v6h-2V4l-5 5-1-1 5-5H9z'
+    };
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'game-icon');
+    const path = document.createElementNS(svg.namespaceURI, 'path'); path.setAttribute('d', paths[name] || paths.works); path.setAttribute('fill-rule', 'evenodd'); svg.append(path); return svg;
+  }
   function workHref(work) { return '#work/' + encodeURIComponent(work.id); }
   function renderHome() {
     const section = node('section', undefined, 'home');
-    section.append(node('h1', data.home.title || data.site.name));
-    copy(section, data.home.introduction);
-    append(section, image(data.home.image, data.home.imageAlt, 'feature-image'));
+    const welcome = node('div', undefined, 'home-copy');
+    welcome.append(node('h1', data.home.title || data.site.name, 'section-title home-title'));
+    copy(welcome, data.home.introduction);
+    append(welcome, image(data.home.image, data.home.imageAlt, 'feature-image'));
+    section.append(welcome);
     const menu = node('nav', undefined, 'home-menu'); menu.setAttribute('aria-label', '各ページへのリンク');
-    pages.filter(page => page !== 'home').forEach(page => {
-      const anchor = node('a', data.navigation[page]); anchor.href = '#' + page; menu.append(anchor);
+    pages.filter(page => page !== 'home').forEach((page, index) => {
+      const anchor = node('a', undefined, 'home-menu-link'); anchor.href = '#' + page;
+      anchor.append(gameIcon(page), node('span', data.navigation[page], 'menu-label'));
+      const number = node('span', String(index + 1).padStart(2, '0'), 'menu-number'); number.setAttribute('aria-hidden', 'true'); anchor.append(number); menu.append(anchor);
     });
     section.append(menu);
     main.append(section);
+    if (data.works.length) {
+      const preview = node('section', undefined, 'home-works'); preview.setAttribute('aria-label', data.navigation.works);
+      preview.append(node('h2', data.navigation.works, 'collection-title'));
+      const grid = node('div', undefined, 'grid work-grid');
+      data.works.slice(0, 2).forEach(work => grid.append(workCard(work))); preview.append(grid); main.append(preview);
+    }
+  }
+  function workCard(work) {
+    const card = node('article', undefined, 'card work-card');
+    const cover = node('a', undefined, 'work-cover'); cover.href = workHref(work); cover.setAttribute('aria-label', (work.title || ui.noTitle) + 'の詳細');
+    const thumbnail = image(work.thumbnail, work.title);
+    if (thumbnail) cover.append(thumbnail);
+    else { cover.classList.add('work-cover-empty'); cover.append(gameIcon(work.category === 'GAME' ? 'works' : 'tools')); }
+    card.append(cover);
+    const body = node('div', undefined, 'card-content');
+    const meta = node('div', undefined, 'work-meta');
+    if (work.category) { const category = node('a', work.category, 'meta work-category'); category.href = workHref(work); meta.append(category); }
+    if (work.status) { const status = node('span', work.status, 'status-badge'); status.dataset.state = work.status; meta.append(status); }
+    if (meta.children.length) body.append(meta);
+    const title = node('h2'); const detail = node('a', work.title || ui.noTitle); detail.href = workHref(work); title.append(detail); body.append(title);
+    copy(body, work.summary);
+    const actions = node('div', undefined, 'work-actions');
+    if (canPlay(work)) { const play = node('a', 'TEST PLAY', 'button'); play.href = '#play/' + encodeURIComponent(work.id); actions.append(play); }
+    if (window.MorjiaMemberContent.forWork(work.id).length) { const members = node('a', '限定コンテンツ', 'button secondary'); members.href = workHref(work); actions.append(members); }
+    if (actions.children.length) body.append(actions);
+    card.append(body); return card;
   }
   function renderWorks() {
     heading(data.navigation.works);
     if (!data.works.length) return empty(ui.emptyWorks);
-    const grid = node('div', undefined, 'grid');
-    data.works.forEach(work => {
-      const card = node('article', undefined, 'card');
-      append(card, image(work.thumbnail, work.title));
-      const body = node('div', undefined, 'card-content');
-      if (work.category) {
-        const category = node('a', work.category, 'meta work-category'); category.href = workHref(work); body.append(category);
-      }
-      const title = node('h2'); const detail = node('a', work.title || ui.noTitle); detail.href = workHref(work); title.append(detail); body.append(title);
-      copy(body, work.summary);
-      if (work.status) body.append(node('p', work.status, 'meta'));
-      if (canPlay(work)) { const play = node('a', 'TEST PLAY', 'button'); play.href = '#play/' + encodeURIComponent(work.id); body.append(play); }
-      if (window.MorjiaMemberContent.forWork(work.id).length) {
-        const members = node('a', '限定コンテンツ', 'button secondary'); members.href = workHref(work); body.append(members);
-      }
-      card.append(body); grid.append(card);
-    });
+    const grid = node('div', undefined, 'grid work-grid');
+    data.works.forEach(work => grid.append(workCard(work)));
     main.append(grid);
   }
   function renderAbout() {
     heading(data.navigation.about);
-    if (data.about.name) main.append(node('h2', data.about.name));
-    append(main, image(data.about.image, data.about.imageAlt, 'feature-image'));
-    copy(main, data.about.biography);
-    tags(main, data.about.skills);
+    const layout = node('section', undefined, 'about-layout');
+    const text = node('div', undefined, 'about-copy');
+    if (data.about.name) text.append(node('h2', data.about.name));
+    copy(text, data.about.biography); tags(text, data.about.skills); layout.append(text);
+    append(layout, image(data.about.image, data.about.imageAlt || data.about.name, 'feature-image')); main.append(layout);
     if (!data.about.biography && !data.about.image && !data.about.skills.length) empty(ui.emptyAbout);
   }
   function renderLinks() {
@@ -254,6 +284,7 @@
     }
     document.title = `${data.navigation[route] || ui.detail} | ${data.site.name}`;
     const active = /^(work|play)\//.test(route) ? 'works' : route;
+    main.dataset.page = active;
     if (active !== 'works' || route === 'works') entryPromptRoute = '';
     document.querySelectorAll('nav a').forEach(anchor => {
       if (anchor.hash === '#' + active) anchor.setAttribute('aria-current', 'page');
