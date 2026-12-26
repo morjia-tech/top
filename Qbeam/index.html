@@ -28,7 +28,7 @@
   <main id="game">
     <canvas id="unity-canvas" tabindex="0" aria-label="Qbeam — swipe to rotate, pinch to zoom"></canvas>
     <section id="loading" aria-live="polite"><h1>Qbeam</h1><progress id="progress" max="1" value="0"></progress>
-      <div id="status">読み込み中… / Loading…</div></section>
+      <div id="status"></div></section>
   </main>
   <div id="notice" hidden>このブラウザーでは保存できません。設定を確認してください。<br>Browser storage is unavailable; progress cannot be saved.</div>
   <script>
@@ -44,12 +44,12 @@
     catch (error) { document.getElementById('notice').hidden = false; }
     const buildUrl = 'Build';
     const script = document.createElement('script');
-    script.src = buildUrl + '/web.loader.js';
+    script.src = buildUrl + '/QwebTest.loader.js';
     script.onload = () => {
       createUnityInstance(canvas, {
-        dataUrl: buildUrl + '/web.data.unityweb',
-        frameworkUrl: buildUrl + '/web.framework.js.unityweb',
-        codeUrl: buildUrl + '/web.wasm.unityweb',
+        dataUrl: buildUrl + '/QwebTest.data.unityweb',
+        frameworkUrl: buildUrl + '/QwebTest.framework.js.unityweb',
+        codeUrl: buildUrl + '/QwebTest.wasm.unityweb',
         streamingAssetsUrl: 'StreamingAssets',
         companyName: "MORJIA",
         productName: "Qbeam Mobile Web",
