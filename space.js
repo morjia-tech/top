@@ -73,13 +73,21 @@
   function empty(text){return el('p',text,'empty');}
   function welcome(){const n=el('section',undefined,'welcome-copy');add(n,copy(data().home.tagline,'content-tagline'),el('h3',data().home.title||data().site.name),copy(data().home.introduction));content.append(n);}
   function workCard(work){
-    const card=el('article',undefined,'work-card'),cover=el('div',undefined,'work-cover'),pic=image(work.thumbnail,work.title);
-    if(pic)cover.append(pic);else card.classList.add('without-image');
+    const card=el('article',undefined,'work-card'),pic=image(work.thumbnail,work.title);
+    const actions=el('div',undefined,'work-actions'),fallback=workOpenHref(work);
+    if(Array.isArray(work.buttons))for(const b of work.buttons){
+      if(typeof b?.name!=='string'||!b.name.trim()||typeof b.url!=='string')continue;
+      add(actions,external(b.name.trim(),b.url.trim()?window.MorjiaSchema.buttonUrl(b.url):fallback));
+    }
+    if(!actions.childElementCount)add(actions,external('作品を開く',fallback));
+    const first=actions.firstElementChild,cover=external('',first.href,'work-cover');
+    if(pic){cover.setAttribute('aria-label',(work.title||data().ui.noTitle)+' '+first.textContent);cover.append(pic);}
+    else card.classList.add('without-image');
     const body=el('div',undefined,'work-body'),meta=el('div',undefined,'work-meta');
     if(work.category)meta.append(el('span',work.category,'work-category'));
     if(work.status){const status=el('span',work.status,'work-status');status.dataset.status=work.status;meta.append(status);}
     const heading=el('h3'),detail=external(work.title||data().ui.noTitle,contentHref('work/'+encodeURIComponent(work.id)),'work-title-link');detail.title='作品詳細を見る';heading.append(detail);
-    add(body,meta,heading,copy(work.summary),external('作品を開く',workOpenHref(work)));
+    add(body,meta,heading,copy(work.summary),actions);
     add(card,pic?cover:null,body);return card;
   }
   function works(){

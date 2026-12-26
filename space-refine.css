@@ -66,3 +66,9 @@ html[data-palette=moon] .link-card:hover{border-color:#d7bc7e7a}
 @media(max-width:360px){.menu-title{font-size:14px}.menu-caption{font-size:11px}}
 @media(max-height:520px) and (orientation:landscape){.menu-title{font-size:14px}.menu-caption{font-size:11px}.work-card.without-image{display:flex}.work-body,.work-card.without-image .work-body{padding:15px;gap:9px}.work-body h3{font-size:17px}.work-body .copy{font-size:14px}.work-body .content-button{min-height:36px;font-size:13px;padding:5px 13px}.panel-header h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.far-stars i{animation:none}.menu-drift::before,.menu-spark,.panel-x,.content-button,.work-card,.gallery-card img,.link-card,.orbit-stage{transition:none}html[data-entering] .logo-reveal,html[data-entering] .menu-reveal,html[data-entering] .space-bottom,html[data-entering] .space-top,html[data-entering] .palette-picker{opacity:1}.arrival-shade,html[data-entering] .arrival-shade{opacity:0}}
+
+.work-body{min-width:0;overflow-wrap:anywhere}
+.work-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto}
+.work-actions .content-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;margin:0}
+a.work-cover{display:block;cursor:pointer}
+a.work-cover:focus-visible{outline:3px solid #edbe81;outline-offset:-4px}

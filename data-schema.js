@@ -33,6 +33,10 @@
       data.links = links;
       return data;
     },
+    buttonUrl(value) {
+      if(typeof value!=='string'||!/^https?:[/][/]/i.test(value.trim()))return '';
+      try{const u=new URL(value);return u.username||u.password?'':u.href;}catch{return '';}
+    },
     validate(content) {
       const urls=[content.site?.logo,content.site?.favicon,content.home?.banner,content.home?.image,content.about?.image,content.contact?.formUrl];
       for(const work of content.works||[])urls.push(...['thumbnail','testPlayUrl','linkUrl','externalUrl','downloadUrl','videoUrl','github','itch','steam'].map(k=>work[k]),...(work.screenshots||[]));
@@ -43,6 +47,13 @@
       for (const work of content.works || []) {
         if (!work.id || typeof work.id !== 'string' || ids.has(work.id)) throw new Error('作品IDは空欄にせず、重複しない値にしてください。');
         ids.add(work.id);
+        if(work.buttons!==undefined){
+          if(!Array.isArray(work.buttons)||work.buttons.length>200)throw Error('作品ボタンの形式が違います。');
+          for(const b of work.buttons){
+            if(typeof b?.name!=='string'||!b.name.trim())throw Error(work.title+' のボタンの文字を入力してください。');
+            if(typeof b.url!=='string'||(b.url.trim()&&!window.MorjiaSchema.buttonUrl(b.url)))throw Error(work.title+' のボタンには、ユーザー名やパスワードを含まない https:// などのURLを入力してください。');
+          }
+        }
         if (work.requirePlayPassword !== undefined && typeof work.requirePlayPassword !== 'boolean') throw new Error('ゲームの閲覧パスワード設定はON／OFFで選んでください。');
       }
       if (content.gallery !== undefined && (!Array.isArray(content.gallery) || content.gallery.some(item => !item || typeof item !== 'object'))) throw new Error('GALLERYの形式が違います。');
