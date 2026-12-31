@@ -27,7 +27,7 @@
     return input;
   }field.id=0;
   function imagePicker(wrap,obj,path,input){
-    wrap.classList.add('image-field');const img=make('img');img.className='image-preview';img.alt='選択した画像';img.hidden=true;
+    if(input.value.startsWith('data:')){input.hidden=true;const toggle=make('button','画像URLを編集');toggle.type='button';toggle.onclick=()=>input.hidden=!input.hidden;wrap.append(toggle)}wrap.classList.add('image-field');const img=make('img');img.className='image-preview';img.alt='選択した画像';img.hidden=true;
     const show=()=>{const value=get(obj,path);if(!schema.safeUrl(value,true)){img.hidden=true;img.removeAttribute('src');return;}img.src=new URL(value,target==='site'?new URL('../',location.href):new URL('../../room/',location.href)).href;img.hidden=false;};
     img.addEventListener('error',()=>{img.hidden=true;});const picker=make('input');picker.type='file';picker.accept='image/png,image/jpeg,image/webp,image/gif';picker.setAttribute('aria-label',input.parentElement.firstChild.textContent+'の画像を選ぶ');
     const note=make('p','PNG / JPEG / WebP / GIF。撮影場所などの付加情報を除き、大きな画像は自動で縮小します。','help');let request=0;
@@ -53,7 +53,8 @@
     const area=make('div',undefined,'collection'),list=make('div'),add=make('button','＋ '+label+'を追加');add.type='button';area.append(list,add);host.append(area);
     const render=open=>{list.replaceChildren();if(!array.length)list.append(make('p','まだ登録されていません。追加すると項目が表示されます。','empty'));
       array.forEach((item,i)=>{const entry=make('details',undefined,'entry'),summary=make('summary',item.title||item.name||label+' '+(i+1)),body=make('div',undefined,'entry-body');entry.open=item===open;entry.append(summary,body);list.append(entry);
-        definitions(body,item,i);body.addEventListener('input',()=>{summary.textContent=item.title||item.name||label+' '+(i+1);});
+        if(label==='作品'){if(schema.safeUrl(item.thumbnail,true)){const im=make('img');im.alt="";im.src=new URL(item.thumbnail,new URL("../",location.href)).href;summary.prepend(im)}summary.append(make('small','　'+(item.status||'')))}
+definitions(body,item,i);body.addEventListener('input',()=>{if(label==="作品"){for(const n of summary.childNodes)if(n.nodeType===3)n.textContent=item.title;summary.querySelector("small").textContent="　"+item.status;return;}summary.textContent=item.title||item.name||label+' '+(i+1);});
         const controls=make('div',undefined,'entry-controls');for(const [text,offset] of [['↑ 上へ',-1],['↓ 下へ',1]]){const b=make('button',text);b.type='button';b.disabled=i+offset<0||i+offset>=array.length;b.addEventListener('click',()=>{if(busy||pendingImages)return;[array[i],array[i+offset]]=[array[i+offset],array[i]];changed();render(item);});controls.append(b);}
         const del=make('button','削除','danger');del.type='button';del.addEventListener('click',()=>{if(busy||pendingImages||!confirm('「'+(item.title||item.name||label)+'」を下書きから削除しますか？'))return;array.splice(i,1);changed();render();});controls.append(del);body.append(controls);
       });add.disabled=array.length>=limit;
@@ -76,12 +77,15 @@
     if(section==='about')fields(host,content.about,[['name','名前'],['biography','自己紹介','textarea'],['skills','得意なこと・使用技術','lines','1行に1つずつ入力'],['image','画像','image'],['imageAlt','画像の説明']]);
     if(section==='contact')fields(host,content.contact,[['formEnabled','サイト内の問い合わせフォームを表示する','checkbox'],['message','お問い合わせの案内','textarea'],['formUrl','フォームのURL']]);
     if(section==='navigation')fields(host,content.navigation,['home','works','gallery','about','links','contact'].map(k=>[k,k.toUpperCase()]));
-    if(section==='works')collection(host,content.works,'作品',()=>({id:id('work'),title:'',category:'GAME',status:'MAKING',summary:'',description:'',thumbnail:'',requirePlayPassword:true}), (body,item)=>{fields(body,item,[['title','作品名'],['id','作品ID','text','半角英数字・ハイフン。公開後は変更しないでください。'],['category','カテゴリ','select','',['','GAME','TOOL / APP','OTHER']],['status','ステータス','select','',['','MAKING','TEST PLAY','RELEASED']],['thumbnail','サムネイル','image'],['summary','短い説明','textarea'],['description','詳しい説明','textarea'],['testPlayUrl','TEST PLAYのURL'],['requirePlayPassword','ゲームを開くときに共通パスワードを要求','checkbox','サイトの入口の制限です。GitHubなどに公開したゲームのURL自体を非公開にはしません。'],['linkUrl','リンク'],['downloadUrl','ダウンロードURL'],['externalUrl','外部サイトURL'],['videoUrl','動画URL'],['screenshots','スクリーンショットのURL','lines','1行に1つずつ'],['technologies','使用技術','lines','1行に1つずつ'],['github','GitHub URL'],['itch','itch.io URL'],['steam','Steam URL']]);
+    if(section==='works')collection(host,content.works,'作品',()=>({id:id('work'),title:'',category:'GAME',status:'MAKING',summary:'',description:'',thumbnail:'',requirePlayPassword:true}), (body,item)=>{fields(body,item,[["title","作品名"],["category","カテゴリ","select","",["","GAME","TOOL / APP","OTHER"]],["status","ステータス","select","",["","MAKING","TEST PLAY","RELEASED"]],["thumbnail","サムネイル","image"],["summary","短い説明","textarea"]]);
       body.append(make('h4','作品カードのボタン'),make('p','追加すると「作品を開く」を置き換えます。画像は先頭のボタンと同じ行き先になります。全部削除すると元に戻ります。'));
       collection(body,item.buttons??=[],'ボタン',()=>({name:'',url:''}),(box,b)=>fields(box,b,[
         ['name','ボタンの文字','text','例　Steamで見る'],
         ['url','ボタンのURL','text','https:// から入力すると直接開きます。パスワード付きゲームは空欄で従来の「作品を開く」を使ってください。']
       ]));
+      for(const [title,defs] of [["ゲームの起動・パスワード",[["testPlayUrl","TEST PLAYのURL"],["requirePlayPassword","ゲームを開くときに共通パスワードを要求","checkbox","サイトの入口の制限です。GitHubなどに公開したゲームのURL自体を非公開にはしません。"]]],["詳細ページ・画像・関連リンク",[["description","詳しい説明","textarea"],["linkUrl","リンク"],["downloadUrl","ダウンロードURL"],["externalUrl","外部サイトURL"],["videoUrl","動画URL"],["screenshots","スクリーンショットのURL","lines","1行に1つずつ"],["technologies","使用技術","lines","1行に1つずつ"],["github","GitHub URL"],["itch","itch.io URL"],["steam","Steam URL"]]],["作品ID",[["id","作品ID","text","半角英数字・ハイフン。公開後は変更しないでください。"]]]]){
+        const d=make('details',undefined,'extra');d.append(make('summary',title));body.append(d);fields(d,item,defs)
+      }
     });
     if(section==='gallery')collection(host,content.gallery,'画像',()=>({image:'',title:'',comment:'',category:'',galleryGroup:'オリキャラ'}),(body,item)=>fields(body,item,[['image','画像','image'],['title','タイトル'],['comment','コメント','textarea'],['galleryGroup','グループ','select','',['オリキャラ','ファンアート']],['category','カテゴリ']]));
     if(section==='links')collection(host,content.links.items,'リンク',()=>({name:'',url:'',description:''}),(body,item)=>fields(body,item,[['name','名前'],['url','URL'],['description','短い説明','textarea']]));

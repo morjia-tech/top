@@ -3,12 +3,34 @@
 .floating-menu .menu-drift::before,.floating-menu .menu-title::after{content:none;display:none}
 .floating-menu.is-menu-selected .menu-drift{animation-play-state:paused}
 .floating-menu.is-menu-selected .menu-effect{transform:translateY(-10px) scale(1.14)}
-html[data-palette=moon] .space .floating-menu.is-menu-selected .menu-title{color:#c5eaff;text-shadow:0 0 17px #9bd6ff40}
+
 .floating-menu .menu-title{display:inline-block;transition:color .42s,text-shadow .42s,scale .12s}
 .floating-nav.has-menu-selection .floating-menu:not(.is-menu-selected) .menu-effect{opacity:.42}
 .floating-menu:active .menu-drift{scale:1}
 .floating-menu:active .menu-title{scale:.95}
-.menu-particles{position:absolute;inset:0;pointer-events:none}
-.menu-particle{position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:#daefff;box-shadow:0 0 7px #a2d7ff80;opacity:0;animation:menu-star-out 1.15s ease-out forwards;animation-delay:var(--wait)}
-@keyframes menu-star-out{0%{transform:translate(var(--sx),var(--sy)) scale(.3);opacity:0}20%{opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}}
+
+
+
 @media(prefers-reduced-motion:reduce){.menu-effect,.floating-menu .menu-title{transition:none}.floating-menu.is-menu-selected .menu-effect{transform:none}.floating-menu:active .menu-title{scale:1}.menu-particles{display:none}}
+.floating-menu .menu-title{position:relative;transition:color .35s,text-shadow .35s}
+
+
+
+#space-panel[open]{backdrop-filter:blur(12px)}
+@media(prefers-reduced-motion:no-preference){
+#space-panel[open] .panel-header h2{animation:starlit .55s ease-out both}
+@keyframes starlit{from{opacity:0;letter-spacing:.36em;transform:translateY(4px)}}
+}
+@media(prefers-reduced-motion:reduce){.floating-menu .menu-title:before{transition:none}}
+#space .logo-home{top:50%}
+@media(prefers-reduced-motion:no-preference){
+#space-logo{transition:scale .38s cubic-bezier(.2,.85,.35,1.25)}
+@media(hover:hover){.logo-home:hover #space-logo{scale:1.13}}
+.logo-home:focus-visible #space-logo{scale:1.13}
+.logo-home.pop #space-logo{scale:1.24}
+}
+@media(max-width:530px){#space .logo-home{width:min(32vw,140px)}#space .floating-menu{width:108px;height:68px}#space .menu-title{font-size:clamp(12px,3.7vw,15px)}#space .menu-drift{padding-inline:2px}}
+@media(max-height:460px){#space .logo-home{width:min(30vh,116px)}#space .floating-menu{height:58px}}
+
+#space .floating-menu .menu-title{text-shadow:none!important}
+#space .floating-menu:is(:hover,:focus-visible,.is-menu-selected) .menu-title{color:#ffdf99!important}

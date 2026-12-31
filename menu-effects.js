@@ -27,7 +27,7 @@
     const next=expanded||hovered||focused||pressed||null,changed=next!==selected;selected=next;
     nav.classList.toggle('has-menu-selection',!!next);
     for(const menu of menus)menu.classList.toggle('is-menu-selected',menu===next);
-    if(changed){clearParticles();if(next)sparkle(next);}
+    if(changed){clearParticles();}
   }
   for(const menu of menus){
     menu.addEventListener('pointerenter',event=>{if(event.pointerType==='touch')return;hovered=menu;refresh();});
@@ -42,3 +42,31 @@
   motion.addEventListener('change',()=>{clearParticles();refresh();});
   refresh();
 })();
+
+;(()=>{
+ const stage=document.querySelector('.orbit-stage'),logo=document.querySelector('#logo-home'),panel=document.querySelector('#space-panel'),menus=[...document.querySelectorAll('.floating-menu')],reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ let angle=-.7*Math.PI,last=0,until=0,rx,ry,raf;
+ function place(){
+   menus.forEach((m,i)=>{const a=angle+i*2*Math.PI/menus.length;m.style.left='calc(50% + '+rx*Math.cos(a)+'px)';m.style.top='calc(50% + '+ry*Math.sin(a)+'px)'})
+ }
+ function tick(now){
+   if(!panel.open&&now>until&&!stage.querySelector(':focus-visible')&&!(matchMedia('(hover:hover)').matches&&stage.querySelector('a:hover'))){
+    angle-=Math.min(now-last,60)*Math.PI*2/120000;place()
+   }
+   last=now;raf=requestAnimationFrame(tick)
+ }
+ function resize(){
+   cancelAnimationFrame(raf);
+   if(reduce.matches){menus.forEach(m=>{m.style.left='';m.style.top=''});return}
+   rx=Math.min(stage.clientWidth*.36,innerWidth/2-menus[0].offsetWidth/2-6);
+   ry=Math.min(stage.clientHeight*.37,innerHeight/2-55);
+   place();raf=requestAnimationFrame(tick)
+ }
+ stage.addEventListener('pointerdown',()=>until=performance.now()+850);
+ logo.addEventListener('click',e=>{
+   if(reduce.matches||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();if(logo.classList.contains('pop'))return;
+   logo.classList.add('pop');setTimeout(()=>{if(!panel.open&&logo.matches('.pop'))location.hash='welcome';logo.classList.remove('pop')},360)
+ })
+ new ResizeObserver(resize).observe(stage);reduce.addEventListener('change',resize);resize()
+})()
