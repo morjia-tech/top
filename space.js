@@ -188,8 +188,15 @@
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closePanel();});
   const logo=document.querySelector('#space-logo');let logoSource='',logoEpoch=0,colorizeLogo=true;
   let resolveLogo;const logoReady=new Promise(resolve=>{resolveLogo=resolve;});
+  const brandLink=document.querySelector('#logo-home');
+  let overLogo=false;
+  brandLink.addEventListener('pointerenter',e=>{overLogo=e.pointerType!=='touch';paintLogo()});
+  for(const event of ['pointerleave','pointercancel'])brandLink.addEventListener(event,()=>{overLogo=false;paintLogo()});
+  for(const event of ['focus','blur','pointerdown','pointerup'])brandLink.addEventListener(event,()=>requestAnimationFrame(paintLogo));
+  new MutationObserver(paintLogo).observe(brandLink,{attributes:true,attributeFilter:['class']});
   function paintLogo(){
-    if(!logoBase)return;const pixels=new ImageData(new Uint8ClampedArray(logoBase.data),logoBase.width,logoBase.height),ink=palettes[palette].ink;
+    const gold=palette==='moon'&&(overLogo||brandLink.matches(':focus-visible,:active,.pop'));
+    if(!logoBase)return;const pixels=new ImageData(new Uint8ClampedArray(logoBase.data),logoBase.width,logoBase.height),ink=gold?[255,223,153]:palettes[palette].ink;
     if(ink&&colorizeLogo)for(let i=0;i<pixels.data.length;i+=4){pixels.data[i]=ink[0];pixels.data[i+1]=ink[1];pixels.data[i+2]=ink[2];}
     logo.getContext('2d').putImageData(pixels,0,0);
   }
