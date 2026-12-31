@@ -34,3 +34,4 @@
 
 #space .floating-menu .menu-title{text-shadow:none!important}
 #space .floating-menu:is(:hover,:focus-visible,.is-menu-selected) .menu-title{color:#ffdf99!important}
+#space-panel[open]{backdrop-filter:none}

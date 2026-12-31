@@ -151,10 +151,13 @@
     panelAnimation?.cancel();panelAnimation=null;return frame;
   }
   function panelOrigin(){
-    return {opacity:0,transform:'translateY(20px) scale(.965)',filter:'blur(5px)'};
+
+    const r=(opener?.querySelector('.menu-title')||opener||root).getBoundingClientRect();
+    const x=r.left+r.width/2-innerWidth/2,y=r.top+r.height/2-innerHeight/2;
+    return {opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.065)',filter:'none'};
   }
   function animatePanel(frames,duration){
-    const animation=dialog.animate(frames,{duration,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});panelAnimation=animation;
+    const animation=dialog.animate(frames,{duration,easing:closing?'cubic-bezier(.5,0,.78,.44)':'cubic-bezier(.22,.7,.23,1)',fill:'both'});panelAnimation=animation;
     animation.finished.then(()=>{if(panelAnimation===animation){animation.cancel();panelAnimation=null;}},()=>{});return animation;
   }
   function openPanel(page){
@@ -164,14 +167,14 @@
     renderContent();setExpanded();
     if(!dialog.open){
       root.classList.add('is-panel-open');dialog.showModal();
-      if(!motion.matches)animatePanel([panelOrigin(),{opacity:1,transform:'translate(0,0) scale(1)',filter:'blur(0)'}],560);
+      if(!motion.matches)animatePanel([panelOrigin(),{opacity:1,transform:'translate(0,0) scale(1)',filter:'none'}],650);
       document.querySelector('#panel-x').focus({preventScroll:true});
-    }else if(interrupted&&!motion.matches)animatePanel([prior,{opacity:1,transform:'translate(0,0) scale(1)',filter:'blur(0)'}],240);
+    }else if(interrupted&&!motion.matches)animatePanel([prior,{opacity:1,transform:'translate(0,0) scale(1)',filter:'none'}],240);
   }
   async function closePanel(updateHash=true){
     if(!dialog.open||closing)return;closing=true;const token=++closeToken;
     const prior=cancelPanelMotion();dialog.classList.add('is-closing');
-    if(!motion.matches)await animatePanel([prior,{opacity:0,transform:'translateY(9px) scale(.98)',filter:'blur(2px)'}],240).finished.catch(()=>{});
+    if(!motion.matches)await animatePanel([prior,panelOrigin()],365).finished.catch(()=>{});
     if(token!==closeToken)return;dialog.close();dialog.classList.remove('is-closing');root.classList.remove('is-panel-open');closing=false;active='';selectedArt=null;setExpanded();
     if(updateHash){const address=new URL(location.href);address.hash='home';history.replaceState(null,'',address);}
     opener?.focus({preventScroll:true});
